@@ -1425,6 +1425,8 @@
     background:rgba(255,255,255,.22); cursor:pointer; overflow:hidden;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     filter:drop-shadow(0 4px 8px rgba(60,110,60,.4));
+    animation:mascotIdle 2.4s ease-in-out infinite;
+    animation-delay:-0.8s;                 /* 与空间入口错开半拍，三个入口不齐刷刷地跳 */
     -webkit-tap-highlight-color:transparent;
   }
   #pacman-trigger img { width:62px; height:62px; object-fit:contain; display:block; pointer-events:none; }
@@ -1432,7 +1434,7 @@
     font-size:12px; font-weight:900; color:#fff; margin-top:2px; pointer-events:none;
     text-shadow:0 1px 3px rgba(40,80,150,.7);
   }
-  #pacman-trigger:active { transform:scale(.92); }
+  #pacman-trigger:active { transform:scale(.92); animation:none; }
 
   /* ---- 吃豆人小游戏（整页模式：隐藏首页进入）---- */
   #pacman-screen {
@@ -1487,6 +1489,8 @@
     background:rgba(20,16,4,.45); cursor:pointer; overflow:hidden;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     filter:drop-shadow(0 4px 8px rgba(30,25,5,.5));
+    animation:mascotIdle 2.4s ease-in-out infinite;
+    animation-delay:-1.6s;                 /* 相位再推一拍，三个入口依次起伏 */
     -webkit-tap-highlight-color:transparent;
   }
   #backrooms-trigger img { width:62px; height:62px; object-fit:contain; display:block; pointer-events:none; }
@@ -1494,7 +1498,7 @@
     font-size:12px; font-weight:900; color:#ffe9a0; margin-top:2px; pointer-events:none;
     text-shadow:0 1px 3px rgba(0,0,0,.8);
   }
-  #backrooms-trigger:active { transform:scale(.92); }
+  #backrooms-trigger:active { transform:scale(.92); animation:none; }
 
   /* ---- 奶蛙空间（整页模式）---- */
   #mascot-screen {
