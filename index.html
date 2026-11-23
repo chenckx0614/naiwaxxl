@@ -4401,10 +4401,134 @@ const LEVELS = [
     bg: 'crown',
     winImg: 'naiwa/start/start_bj.webp',
   },
+
+  /* ============ 第四十九关：黄铜斜谷 ============
+     斜带盘 82 格（左上满铺、右下收边，`r - c*0.55` 夹在 0.2~9.7 之间；
+     每列仍是一段连续区间，不跨洞，下落逻辑安全）。
+     两条消耗线同时开：地陷 sink 每 5 步把每列最底一枚吞进深渊、上方整列补位，
+     棱镜 prism 每 6 步给一枚棋子挂折射（全场限一枚），消掉它就把四枚同伴
+     折射成同色。斜带越往右下越窄，窄口处一枚棱镜往往就是唯一活路。 */
+  {
+    no: 49,
+    rows: 11,
+    cols: 11,
+    moves: 29,
+    needs: [23, 18, 14],
+    themeColor: '#a8762a',
+    sink: 5,
+    prism: 6,
+    types: [
+      { key:'49a', img:'naiwa/4/a4.webp',  color:'#e8b84a', bg:'#ffedc4' },
+      { key:'49b', img:'naiwa/9/b.webp',   color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'49c', img:'naiwa/1/c.webp',   color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'49d', img:'naiwa/7/d.webp',   color:'#7ed49a', bg:'#d0f2dc' },
+      { key:'49e', img:'naiwa/5/5a.webp',  color:'#b88ae8', bg:'#e8dcff' },
+    ],
+    shape: function(r,c){ var d = r - c*0.55; return d >= 0.2 && d <= 9.7; },
+    rocks: [ { r:1, c:0 }, { r:4, c:2 }, { r:8, c:8 }, { r:10, c:10 } ],
+    cages: [ { r:2, c:1 }, { r:7, c:7 } ],
+    frozen: [ { r:3, c:0 }, { r:5, c:3 }, { r:9, c:9 } ],
+    jellies: [ { r:3, c:2 }, { r:6, c:4 }, { r:9, c:8 }, { r:7, c:10 }, { r:8, c:6 }, { r:2, c:3 } ],
+    bg: 'brass',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
+
+  /* ============ 第五十关：潮汐浪脊 ============
+     9×11 波浪盘 74 格（顶边按正弦起伏 `round(2 + 1.7*sin(c*0.85))`，共三段浪）。
+     波形是「一浪高一浪低」，high 的列快到盘底、low 的列通天，强迫玩家
+     在两种节奏间来回切。奖励双开：星愿 star 每 5 步把一枚棋子化作星辰
+     （消掉炸 3×3），秘宝宝箱 chest 每 7 步上身（砸三层出十字条纹）——
+     浪越低处越挤，一次星爆就能把整段浪尖扫平。 */
+  {
+    no: 50,
+    rows: 9,
+    cols: 11,
+    moves: 30,
+    needs: [24, 19, 15],
+    themeColor: '#2f8fb8',
+    star: 5,
+    chest: 7,
+    types: [
+      { key:'50a', img:'naiwa/8/a.webp',   color:'#2aa0b8', bg:'#c4f0f8' },
+      { key:'50b', img:'naiwa/10/c.webp',  color:'#e8b84a', bg:'#ffedc4' },
+      { key:'50c', img:'naiwa/3/d3.webp',  color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'50d', img:'naiwa/4/b4.webp',  color:'#7ed49a', bg:'#d0f2dc' },
+      { key:'50e', img:'naiwa/1/i.webp',   color:'#b88ae8', bg:'#e8dcff' },
+    ],
+    shape: function(r,c){ var t = Math.round(2 + 1.7*Math.sin(c*0.85)); return r >= t; },
+    rocks: [ { r:2, c:0 }, { r:4, c:2 }, { r:0, c:5 }, { r:8, c:10 } ],
+    cages: [ { r:1, c:6 }, { r:5, c:9 } ],
+    frozen: [ { r:0, c:6 }, { r:3, c:4 }, { r:7, c:9 } ],
+    jellies: [ { r:5, c:5 }, { r:5, c:7 }, { r:4, c:1 }, { r:6, c:10 }, { r:8, c:4 }, { r:4, c:9 } ],
+    bg: 'tide',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
+
+  /* ============ 第五十一关：冰川孤塔 ============
+     倒 T 塔盘 65 格：中央三列从盘顶通天到底，两侧各只剩底下 4 行。
+     格子数是后半程最少的，可用面积小 = 连锁短、容错低。
+     双续航：时之沙 sand 让四连及以上每波返还 1 步，双子连结 bond 每 4 步
+     给一对棋子挂链（同一波一起消掉额外 +2 步）—— 塔身窄，能把一步变三步
+     的只有这两条线。 */
+  {
+    no: 51,
+    rows: 11,
+    cols: 11,
+    moves: 30,
+    needs: [22, 18, 14],
+    themeColor: '#4a9ec4',
+    sand: 1,
+    bond: 4,
+    types: [
+      { key:'51a', img:'naiwa/9/c.webp',   color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'51b', img:'naiwa/1/e.webp',   color:'#e8b84a', bg:'#ffedc4' },
+      { key:'51c', img:'naiwa/7/b.webp',   color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'51d', img:'naiwa/5/5d.webp',  color:'#7ed49a', bg:'#d0f2dc' },
+      { key:'51e', img:'naiwa/10/d.webp',  color:'#b88ae8', bg:'#e8dcff' },
+    ],
+    shape: function(r,c){ return r >= 7 || (c >= 4 && c <= 6); },
+    rocks: [ { r:7, c:0 }, { r:7, c:10 }, { r:1, c:4 }, { r:1, c:6 } ],
+    cages: [ { r:9, c:5 }, { r:3, c:5 } ],
+    frozen: [ { r:8, c:4 }, { r:8, c:6 }, { r:2, c:5 } ],
+    jellies: [ { r:9, c:4 }, { r:9, c:6 }, { r:6, c:5 }, { r:8, c:8 }, { r:8, c:2 }, { r:2, c:4 } ],
+    bg: 'glacier',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
+
+  /* ============ 第五十二关：虚空终章 ============
+     正六边盘 85 格（`|dr| <= 5 - |dc|*0.45`，四边斜切、上下平顶）。
+     真正的收官：潮汐 tide 每 6 步把每列上下倒置（布局记不住），
+     星爆 surge 每 5 步把随机普通子升成特殊棋子（越打越爆）。
+     一乱一爆，六边每条斜边都比中央窄一半，倒置之后常常整列跳位 ——
+     目前全场最难的一关。 */
+  {
+    no: 52,
+    rows: 11,
+    cols: 11,
+    moves: 32,
+    needs: [29, 24, 19],
+    themeColor: '#6a5acd',
+    tide: 6,
+    surge: 5,
+    types: [
+      { key:'52a', img:'naiwa/1/f.webp',   color:'#e8c04a', bg:'#fff0c4' },
+      { key:'52b', img:'naiwa/8/d.webp',   color:'#8b5cf6', bg:'#e4d4ff' },
+      { key:'52c', img:'naiwa/3/c3.webp',  color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'52d', img:'naiwa/10/a.webp',  color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'52e', img:'naiwa/9/a.webp',   color:'#7ed49a', bg:'#d0f2dc' },
+    ],
+    shape: function(r,c){ var dr = r-5, dc = c-5; return Math.abs(dr) <= 5 - Math.abs(dc)*0.45; },
+    rocks: [ { r:0, c:5 }, { r:10, c:5 }, { r:5, c:0 }, { r:5, c:10 } ],
+    cages: [ { r:4, c:4 }, { r:6, c:6 }, { r:5, c:3 } ],
+    frozen: [ { r:2, c:2 }, { r:8, c:8 }, { r:3, c:5 } ],
+    jellies: [ { r:1, c:5 }, { r:9, c:5 }, { r:3, c:3 }, { r:7, c:7 }, { r:6, c:4 }, { r:4, c:6 } ],
+    bg: 'void',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
 ];
 
 /* 关卡选择面板至少铺这么多格，超出的格子显示为「敬请期待」 */
-const LEVEL_SLOTS = 48;
+const LEVEL_SLOTS = 52;
 
 /* 当前关的图标。startLevel() 时随关卡切换，其余逻辑一律读这个变量 */
 let TYPES = LEVELS[0].types;
@@ -4708,7 +4832,7 @@ let actx = null, sfxGain = null;
    其他事件（分享、报错）不碰 tag，免得把关卡号冲掉。
    统计未配置 / 被广告拦截时静默跳过，绝不因为统计抛错影响玩法。
    minitool 合规版无统计（CSP 挡外链），埋点只在这份代码里。 */
-const GAME_VER = '1.1.1';
+const GAME_VER = '1.2.0';
 function track(cat, act, label, extra){
   try {
     if(!CLARITY_ID || typeof window.clarity !== 'function') return;
@@ -8230,6 +8354,10 @@ function doRevive(){
 }
 
 /* 进入指定关卡（关卡表里没有的关不进来，走 toast 提示那条分支） */
+/* 开场机制提示用的定时器句柄。多机制关一关要排 2~3 条提示（每条间隔 1.9s），
+   玩家在提示播完前退出再进下一关，旧队列会接着往外蹦别的关的说明 ——
+   所以每次进关先把上一关没播完的清掉。 */
+let noteTimers = [];
 function startLevel(no){
   const def = LEVELS[no-1];
   if(!def){ toast(T('level_wip', { n:no })); return; }
@@ -8264,8 +8392,9 @@ function startLevelCore(def){
   restart();
   /* 开场机制提示：过去所有提示都在 1500ms 同时触发，toast 互相覆盖，多机制关
      （44/45/47/48）只看得到最后一条。改成按顺序错开 1.9s（显示 1.6s + 间隙 0.3s）。 */
+  noteTimers.forEach(clearTimeout); noteTimers.length = 0;   /* 作废上一关没播完的提示 */
   var _noteSeq = 0;
-  function note(k){ setTimeout(function(){ toast(T(k)); }, 1500 + (_noteSeq++) * 1900); }
+  function note(k){ noteTimers.push(setTimeout(function(){ toast(T(k)); }, 1500 + (_noteSeq++) * 1900)); }
   if(def.mirror) note('mirror_note');
   if(def.rotate) note('rotate_note');
   if(def.blind) note('blind_note');
