@@ -1500,6 +1500,32 @@
   }
   #backrooms-trigger:active { transform:scale(.92); animation:none; }
 
+  /* 窄屏 / 矮屏：三个浮动入口会压住「战绩/池塘/壁纸」和进度文字（320×568 实测重叠 30px）。
+     收小入口 + 给 #home 底部留白（绝对定位按 padding box 定位，入口本身不动，
+     只有流内的按钮行和进度文字上移）。 */
+  @media (max-width:360px), (max-height:700px) {
+    #mascot-space-trigger { width:86px; height:102px; right:10px; bottom:10px; border-radius:14px; }
+    #mascot-space-trigger img { width:68px; height:68px; }
+    #pacman-trigger { width:72px; height:86px; right:102px; bottom:10px; }
+    #pacman-trigger img { width:50px; height:50px; }
+    #backrooms-trigger { width:72px; height:86px; right:180px; bottom:10px; }
+    #backrooms-trigger img { width:50px; height:50px; }
+    #pacman-trigger .trigger-label, #backrooms-trigger .trigger-label { font-size:11px; }
+    #home { padding-bottom:120px; }
+  }
+  /* 手机横屏：高度只剩 390 左右，入口再收一档并整体贴右下角，横向避开按钮行 */
+  @media (orientation:landscape) and (max-height:520px) {
+    #mascot-space-trigger { width:64px; height:74px; right:8px; bottom:8px; border-radius:12px; }
+    #mascot-space-trigger img { width:48px; height:48px; }
+    #pacman-trigger { width:60px; height:72px; right:76px; bottom:8px; }
+    #pacman-trigger img { width:42px; height:42px; }
+    #backrooms-trigger { width:60px; height:72px; right:140px; bottom:8px; }
+    #backrooms-trigger img { width:42px; height:42px; }
+    #mascot-space-trigger .trigger-label, #pacman-trigger .trigger-label,
+    #backrooms-trigger .trigger-label { font-size:10px; }
+    #home { padding-bottom:0; }
+  }
+
   /* ---- 奶蛙空间（整页模式）---- */
   #mascot-screen {
     position:fixed; top:0; right:0; bottom:0; left:0; z-index:40;
@@ -6727,25 +6753,56 @@ function mirrorSwap(a, b){
 }
 
 /* ---------- 齿轮乱转（第十四关 rotate 机制）----------
-   每消耗 rotate 步，棋盘中央 5×5 整体顺时针旋转一格。所有棋子连障碍一起转
-   （果冻是格子级状态不跟着转）。转出新匹配会在 resolveBoard 里自动续消。 */
+   每消耗 rotate 步，盘面上一块方块整体顺时针旋转一格。所有棋子连障碍一起转
+   （果冻是格子级状态不跟着转）。转出新匹配会在 resolveBoard 里自动续消。
+
+   这里不能写死中心 5×5：异形盘（菱形/圆形/切角/每日无尽随机盘）上那 5×5
+   有一半是洞，旋转会把棋子（和障碍）搬进洞 —— 数据层出现幽灵子，DOM 棋子数
+   还会多出来。改成先找「整块都激活」的最大方块（优先 5×5，退到 3×3，
+   位置取最靠近盘心的一处），保证是一次干净的置换。 */
+function gearBox(){
+  const cr = (ROWS-1)/2, cc = (COLS-1)/2;
+  for(let N=5;N>=3;N-=2){
+    let best = null, bestD = Infinity;
+    for(let r0=0;r0+N<=ROWS;r0++){
+      for(let c0=0;c0+N<=COLS;c0++){
+        let ok = true;
+        for(let i=0;i<N && ok;i++){
+          for(let j=0;j<N;j++){ if(!isActive(r0+i, c0+j)){ ok=false; break; } }
+        }
+        if(!ok) continue;
+        const d = Math.abs(r0+(N-1)/2-cr) + Math.abs(c0+(N-1)/2-cc);
+        if(d < bestD){ bestD = d; best = { r0:r0, c0:c0, N:N }; }
+      }
+    }
+    if(best) return best;
+  }
+  return null;
+}
 async function rotateGear(){
-  const N = 5, r0 = 2, c0 = 2;
+  const box = gearBox();
   const dur = settings.anim ? 520 : 0;
-  const snap = [];
-  for(let i=0;i<N;i++){
-    snap.push([]);
-    for(let j=0;j<N;j++) snap[i].push(board[r0+i][c0+j]);
+  if(box){
+    const N = box.N, r0 = box.r0, c0 = box.c0;
+    const snap = [];
+    for(let i=0;i<N;i++){
+      snap.push([]);
+      for(let j=0;j<N;j++) snap[i].push(board[r0+i][c0+j]);
+    }
+    for(let i=0;i<N;i++) for(let j=0;j<N;j++){
+      const t = snap[i][j];
+      if(!t) continue;
+      const ni = j, nj = N-1-i;   /* 顺时针：old(i,j) -> new(j, N-1-i) */
+      board[r0+ni][c0+nj] = t;
+      placeTile(t, r0+ni, c0+nj, dur);
+    }
+    gearFX(r0, c0, N);
+    shockWave(r0+Math.floor(N/2), c0+Math.floor(N/2), '#e9c46a');
+  } else {
+    /* 小到连 3×3 都拼不出来（理论上不会），只放个特效，不动棋盘 */
+    gearFX(0, 0, Math.min(3, ROWS));
+    shockWave(Math.floor(ROWS/2), Math.floor(COLS/2), '#e9c46a');
   }
-  for(let i=0;i<N;i++) for(let j=0;j<N;j++){
-    const t = snap[i][j];
-    if(!t) continue;
-    const ni = j, nj = N-1-i;   /* 顺时针：old(i,j) -> new(j, N-1-i) */
-    board[r0+ni][c0+nj] = t;
-    placeTile(t, r0+ni, c0+nj, dur);
-  }
-  gearFX(r0, c0, N);
-  shockWave(r0+2, c0+2, '#e9c46a');
   SFX.crack(); buzz([12,40,12]);
   toast(T('rotate_hit'));
   if(settings.anim) await sleep(dur + 60);
@@ -8195,7 +8252,9 @@ function checkEnd(){
        —— 第一关 25 步留 10 步是 40%，第二关只有 20 步却也要留 10 步（50%），
        同样的表现，步数少的关卡反而更难拿满星。改成比例之后两关标准一致。
        用掉 +5 步道具后剩余可能超过总步数，那时 ratio>1，直接给三星，没问题。 */
-    const total = (LEVELS[level-1] && LEVELS[level-1].moves) || moves || 1;
+    /* 分母必须取「本局实际步数」：每日挑战 / 无尽模式会用浅拷贝的 def 改写 moves，
+       LEVELS[level-1] 拿到的是底关原始步数（29~32），比例直接被压小一档。 */
+    const total = (currentLevelDef().moves) || moves || 1;
     const ratio = moves / total;
     const stars = ratio >= 0.4 ? 3 : ratio >= 0.2 ? 2 : 1;
     /* 剩余步数折分：过关结算时把没用的步数折成分数给玩家。
@@ -8539,6 +8598,40 @@ function buildEndlessDef(n){
   const shape = ENDLESS_SHAPES[Math.floor(Math.random() * ENDLESS_SHAPES.length)];
   def.shape = shape || null;
   def.rows = 7; def.cols = 7;   /* 形状池按 7×7 设计，底关是 8×8/9×9 也要压回来 */
+
+  /* 障碍/果冻的坐标是底关盘面的（8~11 列），直接搬过来会大量越界被静默丢弃
+     —— 实测 8 个石头只剩 3 个、15 层果冻只剩 9 层，每轮难度随机漂移。
+     按底关「密度」在 7×7 的激活格上重新布点，数量可预期、坐标必合法。 */
+  var ecells = [];
+  for(var er=0;er<7;er++) for(var ecc=0;ecc<7;ecc++){ if(!def.shape || def.shape(er,ecc)) ecells.push([er,ecc]); }
+  var eused = Object.create(null);
+  function pickCell(){
+    for(var k=0;k<80;k++){
+      var p = ecells[Math.floor(Math.random() * ecells.length)];
+      var key = p[0] + ',' + p[1];
+      if(eused[key]) continue;
+      eused[key] = 1;
+      return p;
+    }
+    return null;
+  }
+  var srcArea = (base.rows || 7) * (base.cols || 7);
+  function reseed(list){
+    if(!list || !list.length || !ecells.length) return list || [];
+    var want = Math.max(1, Math.round(list.length * ecells.length / srcArea));
+    var out = [];
+    for(var i=0;i<want;i++){
+      var p = pickCell();
+      if(!p) break;
+      out.push(Object.assign({}, list[Math.min(i, list.length-1)], { r:p[0], c:p[1] }));
+    }
+    return out;
+  }
+  def.rocks = reseed(base.rocks);
+  def.cages = reseed(base.cages || (base.cage ? [base.cage] : []));
+  def.cage = undefined;
+  def.frozen = reseed(base.frozen);
+  def.jellies = reseed(base.jellies);
   /* 难度曲线：目标随轮数涨（封顶 2.2 倍），步数小步放水但不够舒坦 */
   const grow = Math.min(2.2, 0.85 + n * 0.13);
   def.needs = [12,10,8].map(function(x){ return Math.max(8, Math.round(x * grow)); });
