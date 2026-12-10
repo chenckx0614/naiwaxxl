@@ -4551,10 +4551,146 @@ const LEVELS = [
     bg: 'void',
     winImg: 'naiwa/start/start_bj.webp',
   },
+
+  /* ============ 第五十三关：蜜蜡双峰 ============
+     11×11 双峰盘 86 格（顶边两座尖峰 tops[3]=0 / tops[7]=0 直达盘顶，
+     中间谷口只到第 4 行；底边也随峰形削掉两角，每列仍是一段连续区间）。
+     两座峰各是一条窄脊、谷底横向宽阔 —— 天然两块独立战场，连击很难跨峰。
+     幻彩 hue 每 4 步互换两种花色的颜色（按颜色做的计划当场作废），
+     馈赠 gift 每 5 步送一对相邻同色（唯一的补偿）。 */
+  {
+    no: 53,
+    rows: 11,
+    cols: 11,
+    moves: 30,
+    needs: [24, 19, 15],
+    themeColor: '#c69a2e',
+    hue: 4,
+    gift: 5,
+    types: [
+      { key:'53a', img:'naiwa/4/f4.webp',  color:'#e8b84a', bg:'#ffedc4' },
+      { key:'53b', img:'naiwa/3/e3.webp',  color:'#8b5cf6', bg:'#e4d4ff' },
+      { key:'53c', img:'naiwa/10/b.webp',  color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'53d', img:'naiwa/1/g.webp',   color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'53e', img:'naiwa/5/5b.webp',  color:'#7ed49a', bg:'#d0f2dc' },
+    ],
+    shape: function(r,c){
+      var tops = [5,3,1,0,2,4,2,0,1,3,5], bots = [7,9,10,10,10,9,10,10,10,9,7];
+      return r >= tops[c] && r <= bots[c];
+    },
+    rocks: [ { r:0, c:3 }, { r:0, c:7 }, { r:10, c:4 }, { r:5, c:1 } ],
+    cages: [ { r:5, c:5 }, { r:8, c:9 }, { r:2, c:4 } ],
+    frozen: [ { r:3, c:3 }, { r:7, c:7 }, { r:6, c:2 } ],
+    jellies: [ { r:4, c:4 }, { r:4, c:6 }, { r:6, c:4 }, { r:6, c:6 }, { r:9, c:5 }, { r:2, c:8 } ],
+    bg: 'meadow',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
+
+  /* ============ 第五十四关：双翼回廊 ============
+     9×11 双翼盘 81 格（inset = max(0, 3-|c-5|)：正中那列只留 3 行，两侧逐列展开成翼；
+     上翼、中桥、下翼三段，每列仍是一段连续区间）。
+     中桥是上下两翼唯一共用的落子区 —— 桥面被堵住，两翼同时停摆。
+     缠藤 vine 每 4 步缠住一枚棋子（3 步后自解），
+     错乱 scramble 每 4 步洗一片 3×3（可洗区域正好压在中桥），洗完连锁常直接断掉。 */
+  {
+    no: 54,
+    rows: 9,
+    cols: 11,
+    moves: 29,
+    needs: [23, 18, 14],
+    themeColor: '#8a7ac8',
+    vine: 4,
+    scramble: 4,
+    types: [
+      { key:'54a', img:'naiwa/1/h2.webp',  color:'#e8c04a', bg:'#fff0c4' },
+      { key:'54b', img:'naiwa/4/c4.webp',  color:'#8b5cf6', bg:'#e4d4ff' },
+      { key:'54c', img:'naiwa/8/b.webp',   color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'54d', img:'naiwa/9/d.webp',   color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'54e', img:'naiwa/7/c.webp',   color:'#7ed49a', bg:'#d0f2dc' },
+    ],
+    shape: function(r,c){
+      var inset = Math.max(0, 3 - Math.abs(c-5));
+      return r >= inset && r <= ROWS-1-inset;
+    },
+    rocks: [ { r:0, c:0 }, { r:8, c:10 }, { r:2, c:4 }, { r:6, c:6 } ],
+    cages: [ { r:1, c:3 }, { r:7, c:7 } ],
+    frozen: [ { r:2, c:2 }, { r:6, c:8 }, { r:4, c:3 } ],
+    jellies: [ { r:3, c:4 }, { r:5, c:6 }, { r:2, c:7 }, { r:6, c:4 }, { r:3, c:6 }, { r:5, c:4 } ],
+    bg: 'mirage',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
+
+  /* ============ 第五十五关：熔岩梯田 ============
+     11×11 三级梯田盘 82 格（左侧三级台阶逐级下落，右下角再收一道窄坡；
+     tops = [0,0,0,2,2,2,4,4,4,6,6]，每列连续）。
+     引信 fuse 每 4 步点着一枚棋子（3 步内不消就烧成石头），
+     地陷 sink 每 5 步把每列最底一枚吞掉 —— 越往下越窄的梯田上，
+     底层不断被抽走，任何规划都只有半步寿命。 */
+  {
+    no: 55,
+    rows: 11,
+    cols: 11,
+    moves: 26,
+    needs: [24, 19, 15],
+    themeColor: '#c96a2a',
+    fuse: 4,
+    sink: 5,
+    types: [
+      { key:'55a', img:'naiwa/3/b3.webp',  color:'#e8b84a', bg:'#ffedc4' },
+      { key:'55b', img:'naiwa/5/5c.webp',  color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'55c', img:'naiwa/10/e.webp',  color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'55d', img:'naiwa/1/d.webp',   color:'#7ed49a', bg:'#d0f2dc' },
+      { key:'55e', img:'naiwa/4/e4.webp',  color:'#b88ae8', bg:'#e8dcff' },
+    ],
+    shape: function(r,c){
+      var tops = [0,0,0,2,2,2,4,4,4,6,6], bots = [6,7,8,10,10,10,10,10,10,10,10];
+      return r >= tops[c] && r <= bots[c];
+    },
+    rocks: [ { r:0, c:1 }, { r:6, c:0 }, { r:10, c:10 }, { r:4, c:8 } ],
+    cages: [ { r:2, c:5 }, { r:8, c:3 } ],
+    frozen: [ { r:1, c:0 }, { r:7, c:5 }, { r:9, c:4 } ],
+    jellies: [ { r:3, c:3 }, { r:5, c:7 }, { r:6, c:4 }, { r:6, c:8 }, { r:8, c:9 }, { r:2, c:2 } ],
+    bg: 'cavern',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
+
+  /* ============ 第五十六关：垛口孤城 ============
+     11×11 垛口盘 89 格（顶边只留两座 2 格宽的箭楼，四道垛口压到第 4 行；
+     tops = [4,4,4,1,1,4,4,4,1,1,4]，每列连续）。
+     风袭 storm 每 5 步把一整行或一整列循环挪一格（布局永远记不住），
+     霜冻 frost 每 5 步给 2 枚棋子结霜（4 步内不清就永久冰封）——
+     箭楼只剩 9 格，半边被霜封住，上层就等于废了。 */
+  {
+    no: 56,
+    rows: 11,
+    cols: 11,
+    moves: 28,
+    needs: [26, 21, 16],
+    themeColor: '#6a7ac0',
+    storm: 5,
+    frost: 5,
+    types: [
+      { key:'56a', img:'naiwa/3/a3.webp',  color:'#e8c04a', bg:'#fff0c4' },
+      { key:'56b', img:'naiwa/7/a.webp',   color:'#8b5cf6', bg:'#e4d4ff' },
+      { key:'56c', img:'naiwa/9/b.webp',   color:'#4ab8e8', bg:'#c8ecff' },
+      { key:'56d', img:'naiwa/10/c.webp',  color:'#e87a9a', bg:'#ffd4e0' },
+      { key:'56e', img:'naiwa/5/5d.webp',  color:'#7ed49a', bg:'#d0f2dc' },
+    ],
+    shape: function(r,c){
+      var tops = [3,3,3,0,0,3,3,3,0,0,3];
+      return r >= tops[c];
+    },
+    rocks: [ { r:1, c:3 }, { r:3, c:8 }, { r:10, c:5 }, { r:7, c:1 } ],
+    cages: [ { r:1, c:4 }, { r:4, c:7 }, { r:9, c:2 } ],
+    frozen: [ { r:4, c:0 }, { r:6, c:6 }, { r:8, c:10 } ],
+    jellies: [ { r:2, c:8 }, { r:5, c:3 }, { r:5, c:7 }, { r:7, c:5 }, { r:9, c:9 }, { r:2, c:3 } ],
+    bg: 'eclipse',
+    winImg: 'naiwa/start/start_bj.webp',
+  },
 ];
 
 /* 关卡选择面板至少铺这么多格，超出的格子显示为「敬请期待」 */
-const LEVEL_SLOTS = 52;
+const LEVEL_SLOTS = 56;
 
 /* 当前关的图标。startLevel() 时随关卡切换，其余逻辑一律读这个变量 */
 let TYPES = LEVELS[0].types;
@@ -4858,7 +4994,7 @@ let actx = null, sfxGain = null;
    其他事件（分享、报错）不碰 tag，免得把关卡号冲掉。
    统计未配置 / 被广告拦截时静默跳过，绝不因为统计抛错影响玩法。
    minitool 合规版无统计（CSP 挡外链），埋点只在这份代码里。 */
-const GAME_VER = '1.2.0';
+const GAME_VER = '1.3.0';
 function track(cat, act, label, extra){
   try {
     if(!CLARITY_ID || typeof window.clarity !== 'function') return;
