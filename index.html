@@ -89,6 +89,85 @@
     #goal-panel .goal-tab { display:none; }
   }
 
+  /* ---------- 局内机制倒计时条 ---------- */
+  #mech-bar {
+    width:100%; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:6px; margin:-6px 0 -4px; z-index:2;
+  }
+  #mech-bar.hide { display:none; }
+  .mech-pill {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:999px; border:1.5px solid rgba(110,167,236,.42);
+    background:rgba(255,255,255,.78); color:#27569e; font-family:inherit;
+    font-size:12px; font-weight:800; line-height:1.2; cursor:pointer;
+    box-shadow:0 3px 8px rgba(50,90,160,.12), inset 0 1px 0 rgba(255,255,255,.85);
+    transition:transform .12s, background .2s, border-color .2s;
+  }
+  .mech-pill:active { transform:scale(.94); }
+  .mech-pill .mp-ic { font-size:13px; line-height:1; }
+  .mech-pill .mp-cd {
+    background:rgba(74,144,217,.16); color:#1f55a8; border-radius:999px;
+    padding:1px 6px; font-size:11px; font-weight:900; font-variant-numeric:tabular-nums;
+  }
+  .mech-pill.soon {
+    border-color:rgba(240,120,40,.75); background:rgba(255,246,232,.92); color:#b8480c;
+    animation:mechPulse 1.1s ease-in-out infinite;
+  }
+  .mech-pill.soon .mp-cd { background:#ff7b2c; color:#fff; }
+  @keyframes mechPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.04); } }
+
+  /* ---------- 主题联动（顶栏 / 棋盘 / 机制条随关卡 --theme-color 与暗色主题自适应） ---------- */
+  body.themed .stat-panel {
+    background:linear-gradient(180deg, color-mix(in srgb, var(--theme-color) 76%, #fff), var(--theme-color));
+    border-color:color-mix(in srgb, var(--theme-color) 62%, #000);
+    box-shadow:0 6px 14px color-mix(in srgb, var(--theme-color) 34%, transparent), inset 0 1.5px 0 rgba(255,255,255,.45);
+  }
+  body.themed #goal-panel .goal-tab {
+    background:linear-gradient(180deg, color-mix(in srgb, var(--theme-color) 76%, #fff), var(--theme-color));
+    box-shadow:0 3px 8px color-mix(in srgb, var(--theme-color) 36%, transparent), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  body.themed #gear-btn {
+    background:linear-gradient(180deg, color-mix(in srgb, var(--theme-color) 76%, #fff), var(--theme-color));
+    border-color:color-mix(in srgb, var(--theme-color) 62%, #000);
+    box-shadow:0 5px 12px color-mix(in srgb, var(--theme-color) 36%, transparent), inset 0 1.5px 0 rgba(255,255,255,.45);
+  }
+  body.dark-theme #goal-panel {
+    background:rgba(16, 22, 38, .66);
+    border-color:color-mix(in srgb, var(--theme-color) 55%, rgba(255,255,255,.28));
+    box-shadow:0 6px 16px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.16);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  }
+  body.dark-theme .goal-item {
+    background:rgba(255,255,255,.12);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  body.dark-theme .goal-item .g-num { color:#fff4d6; text-shadow:0 1px 2px rgba(0,0,0,.45); }
+  body.dark-theme .goal-item.done .g-num { color:#7ef2a6; }
+  body.dark-theme #board-wrap {
+    background:rgba(12, 18, 32, .46);
+    border-color:color-mix(in srgb, var(--theme-color) 52%, rgba(255,255,255,.26));
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.35), 0 14px 30px rgba(0,0,0,.42), 0 0 24px color-mix(in srgb, var(--theme-color) 24%, transparent);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  body.dark-theme .cell-bg {
+    background:rgba(255,255,255,.13);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.28);
+  }
+  body.dark-theme .cell-bg.inactive { background:rgba(255,255,255,.04); opacity:.35; }
+  body.dark-theme .mech-pill {
+    background:rgba(16, 22, 38, .68);
+    border-color:color-mix(in srgb, var(--theme-color) 58%, rgba(255,255,255,.3));
+    color:#eef4ff;
+    box-shadow:0 4px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.15);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  body.dark-theme .mech-pill .mp-cd {
+    background:color-mix(in srgb, var(--theme-color) 42%, rgba(255,255,255,.18)); color:#fff;
+  }
+  body.dark-theme .mech-pill.soon {
+    background:rgba(92, 34, 14, .84); border-color:rgba(255,154,72,.88); color:#ffe6cf;
+  }
+
   /* ---------- 棋盘 ---------- */
   #board-wrap {
     width:100%; background:rgba(255,255,255,.42);
@@ -1400,41 +1479,37 @@
     z-index:2; margin-top:12px; margin-bottom:16px; background:rgba(255,255,255,.85); color:#2f6fd0; font-weight:900;
     padding:6px 22px; border-radius:999px; font-size:16px; box-shadow:0 3px 6px rgba(60,100,170,.25);
   }
-  /* 奶蛙空间入口：首页右下角浮动待机立绘，点击进空间 */
-  #mascot-space-trigger {
-    position:absolute; right:14px; bottom:14px; z-index:5;
-    width:104px; height:126px; border:none; padding:0; border-radius:16px;
-    background:rgba(255,255,255,.22); cursor:pointer; overflow:hidden;
+  /* 首页底部扩展玩法浮岛 Dock：放入流内居中排布，轻毛玻璃质感，任何屏高下都不会与上方按钮/进度条重叠 */
+  #home-dock {
+    position:relative; z-index:5; margin-top:12px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:7px 10px; border-radius:22px;
+    background:rgba(255,255,255,.26);
+    border:1.5px solid rgba(255,255,255,.55);
+    box-shadow:0 8px 22px rgba(35,75,130,.18), inset 0 1px 0 rgba(255,255,255,.68);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    max-width:calc(100vw - 20px); flex-shrink:0;
+  }
+  #home { padding:16px 0 18px; overflow-y:auto; }
+  #mascot-space-trigger, #pacman-trigger, #backrooms-trigger {
+    position:relative; width:86px; height:86px; border:1px solid rgba(255,255,255,.45);
+    padding:4px 2px; border-radius:15px;
+    background:rgba(255,255,255,.32); cursor:pointer; overflow:hidden;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    filter:drop-shadow(0 4px 8px rgba(60,110,60,.4));
-    animation:mascotIdle 2.4s ease-in-out infinite;
+    box-shadow:0 4px 10px rgba(40,85,120,.16), inset 0 1px 0 rgba(255,255,255,.6);
+    animation:mascotIdle 2.6s ease-in-out infinite;
+    transition:transform .14s, background .18s;
     -webkit-tap-highlight-color:transparent;
   }
-  #mascot-space-trigger img {
-    width:88px; height:88px; object-fit:contain; display:block; pointer-events:none;
-  }
-  #mascot-space-trigger .trigger-label {
-    font-size:13px; font-weight:900; color:#fff; margin-top:1px; pointer-events:none;
-    text-shadow:0 1px 3px rgba(40,80,150,.7);
-  }
-  #mascot-space-trigger:active { transform:scale(.92); animation:none; }
-  /* 吃豆人入口：奶蛙空间左边的小卡片 */
-  #pacman-trigger {
-    position:absolute; right:130px; bottom:14px; z-index:5;
-    width:88px; height:104px; border:none; padding:0; border-radius:16px;
-    background:rgba(255,255,255,.22); cursor:pointer; overflow:hidden;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    filter:drop-shadow(0 4px 8px rgba(60,110,60,.4));
-    animation:mascotIdle 2.4s ease-in-out infinite;
-    animation-delay:-0.8s;                 /* 与空间入口错开半拍，三个入口不齐刷刷地跳 */
-    -webkit-tap-highlight-color:transparent;
-  }
-  #pacman-trigger img { width:62px; height:62px; object-fit:contain; display:block; pointer-events:none; }
+  #mascot-space-trigger img { width:56px; height:56px; object-fit:contain; display:block; pointer-events:none; }
+  #pacman-trigger { animation-delay:-0.85s; }
+  #pacman-trigger img { width:52px; height:52px; object-fit:contain; display:block; pointer-events:none; }
+  #mascot-space-trigger .trigger-label,
   #pacman-trigger .trigger-label {
-    font-size:12px; font-weight:900; color:#fff; margin-top:2px; pointer-events:none;
-    text-shadow:0 1px 3px rgba(40,80,150,.7);
+    font-size:12px; font-weight:900; color:#fff; margin-top:3px; pointer-events:none;
+    text-shadow:0 1px 3px rgba(35,75,140,.75); line-height:1.1; white-space:nowrap;
   }
-  #pacman-trigger:active { transform:scale(.92); animation:none; }
+  #mascot-space-trigger:active, #pacman-trigger:active { transform:scale(.92); animation:none; }
 
   /* ---- 吃豆人小游戏（整页模式：隐藏首页进入）---- */
   #pacman-screen {
@@ -1482,48 +1557,38 @@
   .pac-d { left:54px; top:96px; }
   #pacman-screen .share-hint { color:#8fa3e0; margin-top:2px; }
 
-  /* ---- 蛙后室（整页模式）---- */
+  /* ---- 蛙后室入口（Dock 内的暗金神秘卡片）---- */
   #backrooms-trigger {
-    position:absolute; right:230px; bottom:14px; z-index:5;
-    width:88px; height:104px; border:none; padding:0; border-radius:16px;
-    background:rgba(20,16,4,.45); cursor:pointer; overflow:hidden;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    filter:drop-shadow(0 4px 8px rgba(30,25,5,.5));
-    animation:mascotIdle 2.4s ease-in-out infinite;
-    animation-delay:-1.6s;                 /* 相位再推一拍，三个入口依次起伏 */
-    -webkit-tap-highlight-color:transparent;
+    background:rgba(26,20,6,.56); border-color:rgba(255,224,128,.45);
+    box-shadow:0 4px 12px rgba(24,18,4,.35), inset 0 1px 0 rgba(255,235,160,.28);
+    animation-delay:-1.7s;                 /* 相位再推一拍，三个入口依次起伏 */
   }
-  #backrooms-trigger img { width:62px; height:62px; object-fit:contain; display:block; pointer-events:none; }
+  #backrooms-trigger img { width:52px; height:52px; object-fit:contain; display:block; pointer-events:none; }
   #backrooms-trigger .trigger-label {
-    font-size:12px; font-weight:900; color:#ffe9a0; margin-top:2px; pointer-events:none;
-    text-shadow:0 1px 3px rgba(0,0,0,.8);
+    font-size:12px; font-weight:900; color:#ffe9a0; margin-top:3px; pointer-events:none;
+    text-shadow:0 1px 3px rgba(0,0,0,.85); line-height:1.1; white-space:nowrap;
   }
   #backrooms-trigger:active { transform:scale(.92); animation:none; }
 
-  /* 窄屏 / 矮屏：三个浮动入口会压住「战绩/池塘/壁纸」和进度文字（320×568 实测重叠 30px）。
-     收小入口 + 给 #home 底部留白（绝对定位按 padding box 定位，入口本身不动，
-     只有流内的按钮行和进度文字上移）。 */
+  /* 窄屏 / 矮屏：Dock 与副标题留白各收紧一档，一屏内完整呈现不拥挤 */
   @media (max-width:360px), (max-height:700px) {
-    #mascot-space-trigger { width:86px; height:102px; right:10px; bottom:10px; border-radius:14px; }
-    #mascot-space-trigger img { width:68px; height:68px; }
-    #pacman-trigger { width:72px; height:86px; right:102px; bottom:10px; }
-    #pacman-trigger img { width:50px; height:50px; }
-    #backrooms-trigger { width:72px; height:86px; right:180px; bottom:10px; }
-    #backrooms-trigger img { width:50px; height:50px; }
-    #pacman-trigger .trigger-label, #backrooms-trigger .trigger-label { font-size:11px; }
-    #home { padding-bottom:120px; }
+    #home-sub { margin-bottom:20px; }
+    #home-dock { margin-top:8px; gap:7px; padding:5px 8px; border-radius:18px; }
+    #mascot-space-trigger, #pacman-trigger, #backrooms-trigger { width:74px; height:74px; border-radius:13px; }
+    #mascot-space-trigger img { width:46px; height:46px; }
+    #pacman-trigger img, #backrooms-trigger img { width:42px; height:42px; }
+    #mascot-space-trigger .trigger-label, #pacman-trigger .trigger-label,
+    #backrooms-trigger .trigger-label { font-size:11px; margin-top:2px; }
   }
-  /* 手机横屏：高度只剩 390 左右，入口再收一档并整体贴右下角，横向避开按钮行 */
+  /* 手机横屏：高度极矮时收成紧凑条 */
   @media (orientation:landscape) and (max-height:520px) {
-    #mascot-space-trigger { width:64px; height:74px; right:8px; bottom:8px; border-radius:12px; }
-    #mascot-space-trigger img { width:48px; height:48px; }
-    #pacman-trigger { width:60px; height:72px; right:76px; bottom:8px; }
-    #pacman-trigger img { width:42px; height:42px; }
-    #backrooms-trigger { width:60px; height:72px; right:140px; bottom:8px; }
-    #backrooms-trigger img { width:42px; height:42px; }
+    #home-sub { margin-bottom:10px; }
+    #home-dock { margin-top:6px; gap:6px; padding:4px 6px; border-radius:15px; }
+    #mascot-space-trigger, #pacman-trigger, #backrooms-trigger { width:58px; height:62px; border-radius:11px; }
+    #mascot-space-trigger img { width:36px; height:36px; }
+    #pacman-trigger img, #backrooms-trigger img { width:34px; height:34px; }
     #mascot-space-trigger .trigger-label, #pacman-trigger .trigger-label,
     #backrooms-trigger .trigger-label { font-size:10px; }
-    #home { padding-bottom:0; }
   }
 
   /* ---- 奶蛙空间（整页模式）---- */
@@ -2422,14 +2487,34 @@
   #wp-view-overlay .panel-close { position:fixed; top:14px; right:14px; }
 
   /* ---------- 关卡选择面板 ---------- */
-  #level-grid { display:flex; flex-wrap:wrap; margin:6px -6px 0; }
+  #level-tabs {
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:6px; margin:2px 0 8px;
+  }
+  .lv-tab {
+    border:1.5px solid rgba(110,167,236,.42); border-radius:999px;
+    background:#f2f7ff; color:#416eb3; font-family:inherit;
+    font-size:12px; font-weight:800; padding:4px 10px; cursor:pointer;
+    transition:transform .1s, background .15s, color .15s;
+  }
+  .lv-tab:active { transform:scale(.94); }
+  .lv-tab.on {
+    background:linear-gradient(180deg,#7db4f2,#4f87d8); color:#fff; border-color:transparent;
+    box-shadow:0 3px 8px rgba(63,111,192,.3);
+  }
+  #level-grid { display:flex; flex-wrap:wrap; margin:4px -6px 0; max-height:54vh; overflow-y:auto; padding:2px 0 4px; }
   .lv-node {
+    position:relative;
     width:calc(33.333% - 12px); margin:6px; padding:12px 4px 8px;
     border-radius:18px; border:2px solid rgba(110,167,236,.45); cursor:pointer; font-family:inherit;
     background:linear-gradient(180deg,#ffffff,#e9f3ff);
     box-shadow:0 6px 14px rgba(80,120,190,.18), inset 0 1.5px 0 #fff;
     display:flex; flex-direction:column; align-items:center;
     transition:transform .1s;
+  }
+  .lv-node .lv-dot {
+    position:absolute; top:7px; right:8px; width:8px; height:8px; border-radius:50%;
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 1px 3px rgba(0,0,0,.18);
   }
   .lv-node:active { transform:translateY(2px); box-shadow:0 2px 6px rgba(80,120,190,.18); }
   .lv-node .lv-no { font-size:26px; font-weight:900; color:#2f6fd0; line-height:1.15; text-shadow:0 2px 0 #fff; }
@@ -2614,11 +2699,13 @@ try{
     <button id="btn-pond" onclick="openPond()" data-i18n="pond">🐸 池塘</button>
     <button id="btn-wallpaper" onclick="openWallpaper()" data-i18n="wallpapers">🎨 壁纸</button>
   </div>
-  <button id="mascot-space-trigger" onclick="openMascotSpace()" title="奶蛙空间" data-i18n-title="mascot_space"><img src="naiwa/start/start_bj.webp" alt="" draggable="false"><span class="trigger-label" data-i18n="mascot_space">奶蛙空间</span></button>
-  <button id="pacman-trigger" onclick="openPacman()" title="吃豆人" data-i18n-title="pacman"><img src="naiwa/chidou/a.webp" alt="" draggable="false"><span class="trigger-label" data-i18n="pacman">吃豆人</span></button>
-  <button id="backrooms-trigger" onclick="openBackroomsSite()" title="蛙后室" data-i18n-title="backrooms"><img src="naiwa/over/jingdai.webp" alt="" draggable="false"><span class="trigger-label" data-i18n="backrooms">蛙后室</span></button>
   <div id="home-level-tag"><span id="home-level-pre">当前进度：第 </span><span id="home-level">1</span><span id="home-level-post"> 关</span></div>
   <div id="home-best"></div>
+  <div id="home-dock">
+    <button id="backrooms-trigger" onclick="openBackroomsSite()" title="蛙后室" data-i18n-title="backrooms"><img src="naiwa/over/jingdai.webp" alt="" draggable="false"><span class="trigger-label" data-i18n="backrooms">蛙后室</span></button>
+    <button id="pacman-trigger" onclick="openPacman()" title="吃豆人" data-i18n-title="pacman"><img src="naiwa/chidou/a.webp" alt="" draggable="false"><span class="trigger-label" data-i18n="pacman">吃豆人</span></button>
+    <button id="mascot-space-trigger" onclick="openMascotSpace()" title="奶蛙空间" data-i18n-title="mascot_space"><img src="naiwa/start/start_bj.webp" alt="" draggable="false"><span class="trigger-label" data-i18n="mascot_space">奶蛙空间</span></button>
+  </div>
 </div>
 
 <div id="app">
@@ -2641,6 +2728,9 @@ try{
     </div>
     <button id="gear-btn" title="设置" data-i18n-title="settings">⚙️</button>
   </div>
+
+  <!-- 局内机制倒计时条（无机制关自动隐藏） -->
+  <div id="mech-bar" class="hide" aria-live="polite"></div>
 
   <!-- 棋盘 -->
   <div id="board-wrap"><div id="board"></div></div>
@@ -2736,6 +2826,7 @@ try{
   <div class="panel">
     <div class="panel-title"><span data-i18n="levels_title">选择关卡</span></div>
     <button class="panel-close" data-close="levels-overlay">✕</button>
+    <div id="level-tabs"></div>
     <div id="level-grid"></div>
     <div id="level-tip" data-i18n="levels_tip">素材还在做，更多关卡敬请期待 🐸</div>
   </div>
@@ -4792,6 +4883,14 @@ const I18N = {
     plus_moves:'+5 步！',
     aim_hammer:'点击要敲掉的棋子',
     aim_bomb:'点击爆炸中心（3×3）',
+    aim_swap:'点击两个相邻棋子强制交换',
+    mech_step:'{n}步',
+    m_curse:'侵蚀', m_petrify:'石化', m_mirror:'镜界', m_rotate:'齿轮', m_blind:'迷雾',
+    m_devour:'虚空', m_venom:'毒沼', m_gravity:'重力', m_rift:'裂隙', m_collapse:'崩塌',
+    m_scramble:'错乱', m_fuse:'引信', m_magnet:'磁暴', m_hue:'幻彩', m_storm:'风袭',
+    m_vine:'缠藤', m_gift:'馈赠', m_ink:'墨染', m_star:'星愿', m_sand:'时之沙',
+    m_tide:'潮汐', m_wild:'百搭', m_sink:'地陷', m_bond:'双子', m_chest:'宝箱',
+    m_frost:'寒霜', m_prism:'棱镜', m_seed:'花苞', m_surge:'星爆', m_swaps:'妙手',
     reshuffled:'棋盘已重排',
     cage_break:'牢笼已破，这一格可以动了！',
     ice_break:'冰已碎裂！',
@@ -4802,7 +4901,7 @@ const I18N = {
     lose_text:'步数用完了，再试一次吧',
     level_no:'第 {n} 关',
     result_score:'本局 {n} 分 · 最高 {s} 分',
-    moves_bonus:'剩余 {n} 步 × 50 = +{b} 分',
+    moves_bonus:'剩余 {n} 步 × 20 = +{b} 分',
     combo_2:'连击 x{n}！', combo_3:'漂亮！', combo_4:'厉害！', combo_5:'无敌了！', combo_6:'封神 x{n}！！！',
     pacman:'吃豆人',
     pac_score:'分数', pac_left:'剩余', pac_ready:'吃光所有豆子，别被鬼抓住！', pac_start:'开始', pac_again:'再来一次',
@@ -4901,6 +5000,14 @@ const I18N = {
     plus_moves:'+5 moves!',
     aim_hammer:'Tap a tile to smash it',
     aim_bomb:'Tap the center of a 3×3 blast',
+    aim_swap:'Tap 2 adjacent tiles to force-swap',
+    mech_step:'{n}m',
+    m_curse:'Curse', m_petrify:'Stone', m_mirror:'Mirror', m_rotate:'Gears', m_blind:'Mist',
+    m_devour:'Void', m_venom:'Venom', m_gravity:'Gravity', m_rift:'Rift', m_collapse:'Collapse',
+    m_scramble:'Scramble', m_fuse:'Fuse', m_magnet:'Magnet', m_hue:'Hue', m_storm:'Gust',
+    m_vine:'Vines', m_gift:'Gift', m_ink:'Ink', m_star:'Star', m_sand:'Sands',
+    m_tide:'Tide', m_wild:'Wild', m_sink:'Sink', m_bond:'Bond', m_chest:'Chest',
+    m_frost:'Frost', m_prism:'Prism', m_seed:'Bud', m_surge:'Surge', m_swaps:'Swaps',
     reshuffled:'Board reshuffled',
     cage_break:'Cage broken — this cell is free!',
     ice_break:'Ice shattered!',
@@ -4910,7 +5017,7 @@ const I18N = {
     lose_text:'Out of moves — give it another try',
     level_no:'Level {n}',
     result_score:'This run {n} · Best {s}',
-    moves_bonus:'{n} moves left × 50 = +{b}',
+    moves_bonus:'{n} moves left × 20 = +{b}',
     combo_2:'Combo x{n}!', combo_3:'Nice!', combo_4:'Great!', combo_5:'UNSTOPPABLE!', combo_6:'GODLIKE x{n}!!!',
     pacman:'PAC-BLOB',
     pac_score:'Score', pac_left:'Left', pac_ready:'Eat all dots, dodge the ghosts!', pac_start:'Start', pac_again:'Play again',
@@ -6262,6 +6369,69 @@ function renderHud(){
     const k = b.dataset.b;
     b.querySelector('.count').textContent = boosters[k];
     b.classList.toggle('empty', boosters[k]<=0);
+    if(k === 'swap'){
+      const def = currentLevelDef() || {};
+      b.style.display = (boosters.swap > 0 || (def.swaps || 0) > 0) ? '' : 'none';
+    }
+  });
+  renderMechBar();
+}
+
+/* 局内机制倒计时条：读取 currentLevelDef() 与各机制实时计数器，点击胶囊可重看规则说明 */
+const MECH_META = [
+  { key:'curse',    icon:'❄️', name:'m_curse',    note:'curse_hit',     left:()=>curseLeft },
+  { key:'petrify',  icon:'🪨', name:'m_petrify',  note:'petrify_hit',   left:()=>petrifyLeft },
+  { key:'mirror',   icon:'🪞', name:'m_mirror',   note:'mirror_note',   left:null },
+  { key:'rotate',   icon:'⚙️', name:'m_rotate',   note:'rotate_note',   left:()=>rotLeft },
+  { key:'blind',    icon:'🌫️', name:'m_blind',    note:'blind_note',    left:()=>blindLeft },
+  { key:'devour',   icon:'🕳️', name:'m_devour',   note:'devour_note',   left:()=>devourLeft },
+  { key:'venom',    icon:'☠️', name:'m_venom',    note:'venom_note',    left:()=>venomLeft },
+  { key:'gravity',  icon:'🧲', name:'m_gravity',  note:'gravity_note',  left:()=>gravLeft },
+  { key:'rift',     icon:'⚡', name:'m_rift',     note:'rift_note',     left:()=>riftLeft },
+  { key:'collapse', icon:'🧱', name:'m_collapse', note:'collapse_note', left:()=>collapseLeft },
+  { key:'scramble', icon:'🔀', name:'m_scramble', note:'scramble_note', left:()=>scrambleLeft },
+  { key:'fuse',     icon:'🧨', name:'m_fuse',     note:'fuse_note',     left:()=>fuseLeft },
+  { key:'magnet',   icon:'🧭', name:'m_magnet',   note:'magnet_note',   left:()=>magnetLeft },
+  { key:'hue',      icon:'🎨', name:'m_hue',      note:'hue_note',      left:()=>hueLeft },
+  { key:'storm',    icon:'🌪️', name:'m_storm',    note:'storm_note',    left:()=>stormLeft },
+  { key:'vine',     icon:'🌿', name:'m_vine',     note:'vine_note',     left:()=>vineLeft },
+  { key:'gift',     icon:'🎁', name:'m_gift',     note:'gift_note',     left:()=>giftLeft },
+  { key:'ink',      icon:'🖋️', name:'m_ink',      note:'ink_note',      left:()=>inkLeft },
+  { key:'star',     icon:'🌟', name:'m_star',     note:'star_note',     left:()=>starLeft },
+  { key:'sand',     icon:'⏳', name:'m_sand',     note:'sand_note',     left:null },
+  { key:'tide',     icon:'🌊', name:'m_tide',     note:'tide_note',     left:()=>tideLeft },
+  { key:'wild',     icon:'🌈', name:'m_wild',     note:'wild_note',     left:()=>wildLeft },
+  { key:'sink',     icon:'⬇️', name:'m_sink',     note:'sink_note',     left:()=>sinkLeft },
+  { key:'bond',     icon:'🔗', name:'m_bond',     note:'bond_note',     left:()=>bondLeft },
+  { key:'chest',    icon:'🧰', name:'m_chest',    note:'chest_note',    left:()=>chestLeft },
+  { key:'frost',    icon:'🧊', name:'m_frost',    note:'frost_note',    left:()=>frostLeft },
+  { key:'prism',    icon:'💎', name:'m_prism',    note:'prism_note',    left:()=>prismLeft },
+  { key:'seed',     icon:'🌸', name:'m_seed',     note:'seed_note',     left:()=>seedLeft },
+  { key:'surge',    icon:'✨', name:'m_surge',    note:'surge_note',    left:()=>surgeLeft },
+  { key:'swaps',    icon:'🪄', name:'m_swaps',    note:'swap_note',     left:null },
+];
+function renderMechBar(){
+  const bar = $('#mech-bar');
+  if(!bar) return;
+  const def = currentLevelDef() || {};
+  const active = MECH_META.filter(m => def[m.key]);
+  if(!active.length){
+    bar.classList.add('hide');
+    bar.innerHTML = '';
+    return;
+  }
+  bar.classList.remove('hide');
+  bar.innerHTML = '';
+  active.forEach(m => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const cd = m.left ? m.left() : null;
+    btn.className = 'mech-pill' + (cd === 1 ? ' soon' : '');
+    btn.innerHTML = '<span class="mp-ic">' + m.icon + '</span>'
+      + '<span>' + T(m.name) + '</span>'
+      + (cd !== null ? '<span class="mp-cd">' + T('mech_step', { n: cd }) + '</span>' : '');
+    btn.addEventListener('click', () => { SFX.click(); toast(T(m.note)); });
+    bar.appendChild(btn);
   });
 }
 
@@ -6839,6 +7009,7 @@ function tickCurse(){
   /* 霜冻 / 花苞的限时倒计时同理：每步递减，到期各自结算 */
   tickFrosts();
   tickSeeds();
+  renderMechBar();
 }
 function applyCurse(){
   const cands = [];
@@ -8157,10 +8328,9 @@ async function trySwap(a, b){
 async function onTapSelect(r, c){
   if(busy || gameOver) return;
   clearHint();
-  if(boosterMode){ await useBoosterOn(r, c); return; }
   const cur = {r,c};
   /* 妙手（第四十关 swaps）：强制交换相邻两子，不必成三连。
-     两段式：第一次点选源棋子，第二次点相邻目标。锁定子任何时候都点不得。 */
+     必须在 if(boosterMode) 之前判断，否则会被 useBoosterOn 当作炸弹引爆。 */
   if(boosterMode === 'swap'){
     const st = board[r][c];
     if(st && (st.caged || st.frozen || st.rock || st.ink)){
@@ -8184,6 +8354,7 @@ async function onTapSelect(r, c){
     await resolveBoard();
     return;
   }
+  if(boosterMode){ await useBoosterOn(r, c); return; }
 
   const t = board[r][c];
   /* 牢笼/冰封/石头都不能选中：以前只挡牢笼，冰封和石头能被选中、
@@ -8326,10 +8497,13 @@ document.querySelectorAll('.booster').forEach(b=>{
     if(k==='shuffle'){ boosters[k]--; renderHud(); SFX.booster(); shuffleBoard(true); return; }
     if(k==='moves'){ boosters[k]--; moves+=5; renderHud(); SFX.booster(); toast(T('plus_moves')); return; }
     SFX.click();
-    // hammer / bomb 进入选择模式
+    // hammer / bomb / swap 进入选择模式
     boosterMode = (boosterMode===k) ? null : k;
+    if(boosterMode !== 'swap'){ swapSel = null; deselect(); }
     document.querySelectorAll('.booster').forEach(x=>x.classList.toggle('armed', x.dataset.b===boosterMode));
-    toast(k==='hammer' ? T('aim_hammer') : T('aim_bomb'));
+    if(boosterMode){
+      toast(k==='hammer' ? T('aim_hammer') : k==='swap' ? T('aim_swap') : T('aim_bomb'));
+    }
   });
 });
 
@@ -8421,6 +8595,7 @@ function paintResult(){
     : '<span class="dim">⭐⭐⭐</span>';
   /* 文案在重绘这一刻才取，不缓存字符串 —— 结算面板开着切语言也能立刻跟着变 */
   $('#result-text').textContent = st.win ? T('win_text', { n:st.movesLeft }) : T('lose_text');
+  $('#result-bonus').textContent = (st.win && st.bonus > 0) ? T('moves_bonus', { n: st.movesLeft, b: st.bonus }) : '';
   $('#result-score').textContent = T('result_score', { n: st.score, s: st.best });
   /* 第二个按钮：赢了 → 下一关 / 返回首页；输了 → 复活（本局没用过才有），
      复活用掉之后失败结算就只剩「重新开始」 */
@@ -8475,7 +8650,7 @@ function showEndFx(win){
   if(ov) ov.classList.toggle('alt', alt);
 }
 
-function showResult(win, stars){
+function showResult(win, stars, bonus){
   /* 最高分：正常关不分胜负都记；每日/无尽不写正常关进度档案 */
   const mode = gameMode;
   let prevBest = 0;
@@ -8490,6 +8665,7 @@ function showResult(win, stars){
   resultState = {
     win: win,
     stars: win ? stars : 0,
+    bonus: win ? (bonus || 0) : 0,
     movesLeft: moves,
     level: level,
     mode: mode,
@@ -8574,10 +8750,13 @@ function startLevelCore(def){
   curseLeft = def.curse || 0; cursePending = false; petrifyLeft = def.petrify || 0; petrifyPending = false; blindLeft = def.blind || 0; blindPending = false; devourLeft = def.devour || 0; devourPending = false; rotLeft = def.rotate || 0; rotPending = false; venomLeft = def.venom || 0; venomPending = false; gravLeft = def.gravity || 0; gravPending = false; gravUp = true; riftLeft = def.rift || 0; riftPending = false; collapseLeft = def.collapse || 0; collapsePending = false; collapseLevel = 0; collapsedCells = new Set(); scrambleLeft = def.scramble || 0; scramblePending = false; fuseLeft = def.fuse || 0; fusePending = false; magnetLeft = def.magnet || 0; magnetPending = false; hueLeft = def.hue || 0; huePending = false; stormLeft = def.storm || 0; stormPending = false; vineLeft = def.vine || 0; vinePending = false; giftLeft = def.gift || 0; giftPending = false; inkLeft = def.ink || 0; inkPending = false; starLeft = def.star || 0; starPending = false; tideLeft = def.tide || 0; tidePending = false; wildLeft = def.wild || 0; wildPending = false; sinkLeft = def.sink || 0; sinkPending = false; bondLeft = def.bond || 0; bondPending = false; chestLeft = def.chest || 0; chestPending = false; frostLeft = def.frost || 0; frostPending = false; frostList = []; prismLeft = def.prism || 0; prismPending = false; seedLeft = def.seed || 0; seedPending = false; seedList = []; surgeLeft = def.surge || 0; surgePending = false;   /* 侵蚀/迷雾/吞噬/齿轮/崩塌/错乱/引信/磁暴/幻彩/风袭/缠藤/馈赠/墨染/星愿/霜冻/棱镜/花苞/星爆计数 */
   boosters.swap = def.swaps || 0;   /* 妙手按关配额 */
   swapSel = null;
-  /* 主题背景：按关卡 bg 字段切换（夜幕/黄昏/糖果/派对/星云），出关恢复 */
+  /* 主题背景：按关卡 bg 字段切换（夜幕/黄昏/糖果/派对/星云等），出关恢复 */
+  const DARK_BGS = new Set(['night','party','galaxy','abyss','lava','doom','brass','void','swamp','gravity','chaos','rubble','ruin','forge','magnetic','aurora','gale','jungle','inkpond','astral','cavern','vault','volt','chasm','nova','amethyst','eclipse','ember','crown']);
   ['night','sunset','candy','party','galaxy','abyss','lava','mirror','doom','brass','mist','void','swamp','gravity','chaos','rubble','prism','ruin','forge','magnetic','aurora','gale','jungle','bloom','inkpond','astral','sands','tide','mirage','cavern','meadow','vault','glacier','volt','orchid','chasm','nova','amethyst','canyon','jade','eclipse','lagoon','ember','crown'].forEach(function(k){
     document.body.classList.toggle(k, def.bg === k);
   });
+  document.body.classList.toggle('themed', !!def.bg);
+  document.body.classList.toggle('dark-theme', !!(def.bg && DARK_BGS.has(def.bg)));
   if(def.bg) ensureSkyDecor(def.bg);
   document.body.style.setProperty('--theme-color', def.themeColor || '#4a90d9');
   ensureNightStars();
@@ -8857,6 +9036,28 @@ function renderLevelSelect(){
   grid.innerHTML = '';
   const total = Math.max(LEVEL_SLOTS, LEVELS.length);
   const max = unlockedMax();
+  const focusLv = Math.min(total, Math.max(1, level || max));
+  /* 章节快捷跳页栏：每 15 关一段，方便 56 关快速定位 */
+  const tabs = $('#level-tabs');
+  if(tabs){
+    tabs.innerHTML = '';
+    const step = 15;
+    for(let s = 1; s <= total; s += step){
+      const e = Math.min(total, s + step - 1);
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'lv-tab' + (focusLv >= s && focusLv <= e ? ' on' : '');
+      tb.textContent = s + '–' + e;
+      tb.addEventListener('click', () => {
+        SFX.click();
+        tabs.querySelectorAll('.lv-tab').forEach(x => x.classList.remove('on'));
+        tb.classList.add('on');
+        const target = grid.querySelector('.lv-node[data-level="' + s + '"]');
+        if(target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+      });
+      tabs.appendChild(tb);
+    }
+  }
   for(let i=1;i<=total;i++){
     const def = LEVELS[i-1];
     const b = document.createElement('button');
@@ -8870,7 +9071,9 @@ function renderLevelSelect(){
       const st = starsOf(i);
       if(i > max) b.className += ' locked';
       if(i === level) b.className += ' current';
-      b.innerHTML = '<span class="lv-no">' + i + '</span>'
+      const dot = def.themeColor ? '<span class="lv-dot" style="background:' + def.themeColor + '"></span>' : '';
+      b.innerHTML = dot
+                  + '<span class="lv-no">' + i + '</span>'
                   + '<span class="lv-sub">'
                   + [0,1,2].map(k => `<i class="${k < st ? 'on' : ''}">★</i>`).join('')
                   + '</span>';
@@ -8899,7 +9102,17 @@ function refreshHome(){
   renderLevelSelect();
 }
 
-function openLevels(){ SFX.click(); renderLevelSelect(); openOverlay('levels-overlay'); }
+function openLevels(){
+  SFX.click();
+  renderLevelSelect();
+  openOverlay('levels-overlay');
+  setTimeout(() => {
+    const grid = $('#level-grid');
+    if(!grid) return;
+    const cur = grid.querySelector('.lv-node.current') || grid.querySelector('.lv-node[data-level="' + unlockedMax() + '"]');
+    if(cur) cur.scrollIntoView({ behavior:'auto', block:'center' });
+  }, 40);
+}
 
 /* ---------- 战绩统计页 ---------- */
 function openStats(){
@@ -9599,7 +9812,7 @@ function goHome(){
   document.querySelectorAll('.overlay.show').forEach(o=>closeOverlay(o.id));
   /* 主题类名清单与 startLevel 的切换清单保持一致（此前漏了 L29 之后的新主题，
      从深潭/星爆这些关回首页会留着主题背景） */
-  ['night','sunset','candy','party','galaxy','abyss','lava','mirror','doom','brass','mist','void','swamp','gravity','chaos','rubble','prism','ruin','forge','magnetic','aurora','gale','jungle','bloom','inkpond','astral','sands','tide','mirage','cavern','meadow','vault','glacier','volt','orchid','chasm','nova','amethyst','canyon','jade','eclipse','lagoon','ember','crown'].forEach(k=>document.body.classList.remove(k));
+  ['night','sunset','candy','party','galaxy','abyss','lava','mirror','doom','brass','mist','void','swamp','gravity','chaos','rubble','prism','ruin','forge','magnetic','aurora','gale','jungle','bloom','inkpond','astral','sands','tide','mirage','cavern','meadow','vault','glacier','volt','orchid','chasm','nova','amethyst','canyon','jade','eclipse','lagoon','ember','crown','themed','dark-theme'].forEach(k=>document.body.classList.remove(k));
   document.body.style.removeProperty('--theme-color');
   /* 退出特殊模式：回到正常关卡流程 */
   gameMode = 'normal'; levelOverride = null; endlessRound = 0; endlessScore = 0;
