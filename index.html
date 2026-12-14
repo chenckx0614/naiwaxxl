@@ -27,13 +27,69 @@
   /* ---------- 顶部信息栏 ---------- */
   #topbar { display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between; }
   .stat-panel {
+    position:relative;
     background:linear-gradient(180deg,#7db4f2,#4f87d8);
     border:2px solid rgba(63,111,192,.5); border-radius:16px;
     color:#fff; text-align:center; padding:5px 10px;
     box-shadow: 0 6px 14px rgba(63,111,192,.3), inset 0 1.5px 0 rgba(255,255,255,.5);
     min-width:64px;
     min-height:54px; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    transition:background .25s, border-color .25s, box-shadow .25s;
   }
+  .stat-panel.low-moves {
+    background:linear-gradient(180deg,#ff7b6b,#d93838) !important;
+    border-color:rgba(255,190,170,.85) !important;
+    box-shadow:0 0 18px rgba(255,68,68,.55), inset 0 1.5px 0 rgba(255,255,255,.55) !important;
+    animation:lowPulse .85s ease-in-out infinite;
+  }
+  @keyframes lowPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
+  .time-add-pop {
+    position:absolute; left:50%; top:-12px; transform:translateX(-50%); pointer-events:none;
+    font-size:15px; font-weight:900; color:#7effb2;
+    text-shadow:0 2px 0 #14693a, 0 4px 8px rgba(0,0,0,.45);
+    animation:timePopUp .85s ease-out forwards; white-space:nowrap; z-index:20;
+  }
+  @keyframes timePopUp {
+    0% { opacity:0; transform:translate(-50%, 6px) scale(.7); }
+    25% { opacity:1; transform:translate(-50%, -4px) scale(1.15); }
+    100% { opacity:0; transform:translate(-50%, -26px) scale(.95); }
+  }
+  .goal-item.hit-pop { animation:goalHitPop .34s cubic-bezier(.22,1.3,.36,1); }
+  @keyframes goalHitPop {
+    0% { transform:scale(1); }
+    45% { transform:scale(1.26); box-shadow:0 0 14px rgba(255,212,77,.85); }
+    100% { transform:scale(1); }
+  }
+  /* 连击狂热光环（combo >= 3）：棋盘外框亮起呼吸金光 / 彩虹流光，纯 box-shadow 不碰棋子定位 */
+  #board-wrap { transition:box-shadow .32s ease, border-color .32s ease; }
+  #board-wrap.fever-1 {
+    border-color:rgba(255,214,92,.9) !important;
+    box-shadow:0 0 24px rgba(255,200,60,.55), inset 0 0 16px rgba(255,220,110,.32) !important;
+  }
+  #board-wrap.fever-2 {
+    border-color:rgba(255,146,66,.95) !important;
+    box-shadow:0 0 32px rgba(255,120,40,.7), 0 0 12px rgba(255,230,120,.7), inset 0 0 20px rgba(255,170,70,.38) !important;
+  }
+  #board-wrap.fever-3 {
+    border-color:rgba(255,122,220,.98) !important;
+    box-shadow:0 0 40px rgba(255,95,215,.78), 0 0 18px rgba(95,225,255,.78), inset 0 0 24px rgba(255,255,255,.4) !important;
+    animation:feverBreath .55s ease-in-out infinite alternate;
+  }
+  @keyframes feverBreath {
+    from { filter:saturate(1.06); }
+    to { filter:saturate(1.24) brightness(1.04); }
+  }
+  /* 结算星星逐颗砸落动画 */
+  #result-stars span { display:inline-block; }
+  #result-stars span.star-wait { opacity:0; transform:scale(2.4) rotate(-25deg); }
+  #result-stars span.star-slam { animation:starSlam .42s cubic-bezier(.22,1.25,.36,1) forwards; }
+  @keyframes starSlam {
+    0% { opacity:0; transform:scale(2.5) rotate(-28deg); filter:brightness(1.8); }
+    65% { opacity:1; transform:scale(.88) rotate(6deg); filter:brightness(1.2); }
+    100% { opacity:1; transform:scale(1) rotate(0deg); filter:brightness(1); }
+  }
+  /* 独立按需 FX Canvas（激光炮 / 闪电链 / 抛物线飞弹 / 星尘粒子） */
+  #fx-cv { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:45; }
   .stat-panel .label { font-size:13px; font-weight:700; text-shadow:0 1px 1px rgba(0,0,0,.25); }
   .stat-panel .value { font-size:26px; font-weight:900; line-height:1.05; text-shadow:0 2px 2px rgba(0,0,0,.2); }
 
@@ -67,8 +123,10 @@
     width:46px; height:46px; border-radius:50%; border:2px solid rgba(63,111,192,.5);
     background:linear-gradient(180deg,#8abdf3,#5793e0); color:#fff; font-size:22px;
     box-shadow:0 5px 12px rgba(63,111,192,.35), inset 0 1.5px 0 rgba(255,255,255,.55);
-    cursor:pointer; flex-shrink:0; transition:transform .1s;
+    cursor:pointer; flex-shrink:0; transition:transform .12s;
+    display:flex; align-items:center; justify-content:center;
   }
+  #gear-btn svg { width:22px; height:22px; display:block; }
   #gear-btn:active { transform:scale(.92); }
 
   /* 顶栏紧凑档：容器 #app 上限 460px（顶栏实际 <=436px），
@@ -87,6 +145,78 @@
   /* 极窄屏（<=420）：先隐藏装饰性的「目标」标签，把空间让给三个目标图标 */
   @media (max-width:420px) {
     #goal-panel .goal-tab { display:none; }
+  }
+
+  /* ---------- 奶蛙 Boss 血条栏（仅 Boss 挑战模式显示） ---------- */
+  #boss-bar {
+    width:100%; display:flex; align-items:center; gap:10px;
+    padding:8px 12px; border-radius:18px; position:relative; overflow:visible;
+    background:linear-gradient(135deg, rgba(32,18,46,.86), rgba(66,22,42,.86));
+    border:1.5px solid rgba(255,142,120,.55);
+    box-shadow:0 8px 20px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.2);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    color:#fff; z-index:3;
+  }
+  #boss-bar.hide { display:none; }
+  #boss-bar.hit { animation:bossHitShake .28s ease; }
+  @keyframes bossHitShake {
+    0%,100% { transform:translateX(0); filter:brightness(1); }
+    25% { transform:translateX(-6px) scale(.99); filter:brightness(1.35); }
+    65% { transform:translateX(5px); filter:brightness(1.15); }
+  }
+  #boss-bar.lunge { animation:bossLunge .42s ease; }
+  @keyframes bossLunge {
+    0%,100% { transform:translateY(0) scale(1); }
+    40% { transform:translateY(6px) scale(1.03); border-color:#ff5b5b; }
+  }
+  .boss-avatar {
+    width:52px; height:52px; border-radius:14px; flex-shrink:0;
+    background:radial-gradient(circle at 40% 35%, rgba(255,215,150,.35), rgba(0,0,0,.3));
+    border:1.5px solid rgba(255,200,130,.55);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+  }
+  .boss-avatar img { width:46px; height:46px; object-fit:contain; display:block; }
+  .boss-info { flex:1; min-width:0; }
+  .boss-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px; }
+  .boss-name { font-size:14px; font-weight:900; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .boss-stage {
+    font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px;
+    background:rgba(255,196,74,.22); color:#ffd875; border:1px solid rgba(255,210,110,.4);
+    flex-shrink:0;
+  }
+  .boss-atk {
+    font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px;
+    background:rgba(255,95,95,.24); color:#ffb2b2; border:1px solid rgba(255,120,120,.4);
+    flex-shrink:0;
+  }
+  .boss-atk.warn { background:#e84545; color:#fff; animation:mechPulse 1s ease-in-out infinite; }
+  .boss-hp-track {
+    width:100%; height:14px; border-radius:999px; overflow:hidden; position:relative;
+    background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.16);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.45);
+  }
+  #boss-hp-fill {
+    height:100%; width:100%; border-radius:999px;
+    background:linear-gradient(90deg, #ff4f5e 0%, #ff8b3d 55%, #ffd257 100%);
+    transition:width .28s cubic-bezier(.22,.9,.28,1);
+  }
+  #boss-hp-txt {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.85);
+    font-variant-numeric:tabular-nums;
+  }
+  .boss-dmg-pop {
+    position:absolute; right:18px; top:-10px; pointer-events:none; z-index:10;
+    font-size:18px; font-weight:900; color:#ffe26a;
+    text-shadow:0 2px 0 #a32515, 0 4px 10px rgba(0,0,0,.5);
+    animation:bossDmgFloat .75s ease-out forwards;
+  }
+  .boss-dmg-pop.crit { font-size:22px; color:#fff; text-shadow:0 2px 0 #d41b4e, 0 0 12px #ff8a3d; }
+  @keyframes bossDmgFloat {
+    0% { opacity:0; transform:translateY(8px) scale(.75); }
+    20% { opacity:1; transform:translateY(-6px) scale(1.15); }
+    100% { opacity:0; transform:translateY(-30px) scale(.95); }
   }
 
   /* ---------- 局内机制倒计时条 ---------- */
@@ -546,462 +676,6 @@
     background:radial-gradient(circle, #fff 0%, rgba(255,214,90,.92) 45%, rgba(255,120,40,0) 75%);
   }
 
-  /* ---- 夜幕主题（第五关，补历史遗漏：JS 一直有、CSS 漏了）---- */
-  body.night {
-    background: linear-gradient(#141c3f 0%, #22305e 46%, #3d4f8a 100%) fixed;
-  }
-  #night-stars { position:fixed; top:0; right:0; bottom:0; left:0; pointer-events:none; z-index:0; display:none; }
-  body.night #night-stars { display:block; }
-  #night-stars i {
-    position:absolute; width:4px; height:4px; border-radius:50%; background:#fff;
-    animation:starTwinkle 2.4s ease-in-out infinite;
-  }
-  @keyframes starTwinkle { 0%,100% { opacity:.25; } 50% { opacity:1; } }
-  /* ---- 黄昏主题（第六关）：body.sunset 切换橙紫渐变；飘云 + 落日光晕由 JS 创建 ---- */
-  body.sunset {
-    background: linear-gradient(#5b3a8f 0%, #a5527e 36%, #e8825f 66%, #ffd08a 100%) fixed;
-  }
-  #sunset-sky {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.sunset #sunset-sky { display:block; }
-  #sunset-sky .sun {
-    position:absolute; left:68%; top:10%; width:110px; height:110px; border-radius:50%;
-    background:radial-gradient(circle, #fff6dc 0%, #ffd08a 42%, rgba(255,150,90,.35) 68%, rgba(255,150,90,0) 78%);
-  }
-  #sunset-sky .cloud {
-    position:absolute; height:14px; border-radius:999px;
-    background:rgba(255,232,210,.42); filter:blur(2px);
-    animation:cloudDrift linear infinite;
-  }
-  @keyframes cloudDrift { from { transform:translateX(-20vw); } to { transform:translateX(115vw); } }
-  /* ---- 糖果主题（第七关）---- */
-  body.candy {
-    background: linear-gradient(#ffb6c9 0%, #ffc9d9 40%, #ffe3d0 75%, #fff2dd 100%) fixed;
-  }
-  #sky-candy {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.candy #sky-candy { display:block; }
-  #sky-candy i {
-    position:absolute; bottom:-40px; width:16px; height:16px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,180,205,.55) 60%, rgba(255,180,205,0) 78%);
-    animation:bubbleRise linear infinite;
-  }
-  @keyframes bubbleRise {
-    from { transform:translateY(0); opacity:.9; }
-    to   { transform:translateY(-108vh); opacity:0; }
-  }
-  /* ---- 派对主题（第八关）---- */
-  body.party {
-    background: linear-gradient(#241a4a 0%, #3d2470 45%, #6a2d8f 80%, #8f3d7a 100%) fixed;
-  }
-  #sky-party {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.party #sky-party { display:block; }
-  #sky-party i {
-    position:absolute; width:6px; height:6px; border-radius:2px;
-    animation:partyTwinkle 1.8s ease-in-out infinite;
-  }
-  @keyframes partyTwinkle {
-    0%,100% { opacity:.15; transform:scale(.6) rotate(0deg); }
-    50%     { opacity:.95; transform:scale(1.25) rotate(45deg); }
-  }
-  /* ---- 星云主题（第九关）---- */
-  body.galaxy {
-    background: linear-gradient(#0b0722 0%, #1d1140 48%, #3b1e6e 100%) fixed;
-  }
-  #sky-galaxy {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.galaxy #sky-galaxy { display:block; }
-  #sky-galaxy i.star {
-    position:absolute; width:4px; height:4px; border-radius:50%; background:#fff;
-    animation:starTwinkle 2.4s ease-in-out infinite;
-  }
-  /* ---- 深渊主题（第十关）：暗红黑渐变 + 上升余烬 ---- */
-  body.abyss {
-    background: linear-gradient(#160309 0%, #38080f 42%, #6b0f16 74%, #8f2318 100%) fixed;
-  }
-  #sky-abyss {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.abyss #sky-abyss { display:block; }
-  #sky-abyss i {
-    position:absolute; bottom:-24px; border-radius:50%;
-    background:radial-gradient(circle at 38% 32%, #ffe2b0, #ff8a3c 52%, rgba(255,90,40,0) 78%);
-    opacity:.9;
-    animation:emberRise linear infinite;
-  }
-  @keyframes emberRise {
-    from { transform:translateY(0) translateX(0); opacity:.9; }
-    40%  { transform:translateY(-46vh) translateX(14px); }
-    to   { transform:translateY(-108vh) translateX(-10px); opacity:0; }
-  }
-  /* ---- 熔岩主题（第十一关）：暗红橙渐变 + 飞溅火星 ---- */
-  body.lava {
-    background: linear-gradient(#1a0602 0%, #4a0e02 40%, #7a1e04 72%, #b3400a 100%) fixed;
-  }
-  #sky-lava {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.lava #sky-lava { display:block; }
-  #sky-lava i {
-    position:absolute; bottom:-20px; border-radius:50%;
-    background:radial-gradient(circle at 40% 35%, #fff2c0, #ff9a2e 55%, rgba(255,120,30,0) 80%);
-    animation:sparkFly linear infinite;
-  }
-  @keyframes sparkFly {
-    from { transform:translate(0,0); opacity:1; }
-    to   { transform:translate(-26px,-112vh); opacity:0; }
-  }
-  /* ---- 镜界主题（第十二关）：青蓝对称渐变 + 镜像光尘 ---- */
-  body.mirror {
-    background: linear-gradient(90deg, #062033 0%, #0d4a66 28%, #12708f 50%, #0d4a66 72%, #062033 100%) fixed;
-  }
-  #sky-mirror {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.mirror #sky-mirror { display:block; }
-  #sky-mirror i {
-    position:absolute; border-radius:50%;
-    background:radial-gradient(circle at 42% 38%, #eafcff, #6fd8f0 55%, rgba(90,190,230,0) 80%);
-    animation:mirrorDrift ease-in-out infinite alternate;
-  }
-  @keyframes mirrorDrift {
-    from { transform:translate(0,0); opacity:.25; }
-    to   { transform:translate(0,-36px); opacity:.85; }
-  }
-  /* ---- 终焉主题（第十三关）：暗紫黑渐变 + 下坠灰烬 ---- */
-  body.doom {
-    background: linear-gradient(#0b0316 0%, #1e0833 45%, #33104d 75%, #4a1658 100%) fixed;
-  }
-  #sky-doom {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.doom #sky-doom { display:block; }
-  #sky-doom i {
-    position:absolute; top:-18px; border-radius:2px;
-    background:linear-gradient(#c9b8e8, rgba(150,110,210,0));
-    animation:ashFall linear infinite;
-  }
-  @keyframes ashFall {
-    from { transform:translate(0,0) rotate(0deg); opacity:.8; }
-    to   { transform:translate(-30px,112vh) rotate(160deg); opacity:0; }
-  }
-  /* ---- 黄铜齿轮主题（第十四关）：暗铜渐变 + 飘落齿轮光点 ---- */
-  body.brass {
-    background: linear-gradient(#1c1206 0%, #3a2610 40%, #5c3d16 72%, #8a5a1e 100%) fixed;
-  }
-  #sky-brass {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.brass #sky-brass { display:block; }
-  #sky-brass i {
-    position:absolute; top:-40px; border-radius:26%;
-    border:3px dashed rgba(233,196,106,.5);
-    box-shadow:0 0 14px rgba(233,196,106,.25), inset 0 0 10px rgba(233,196,106,.2);
-    animation:gearFloat linear infinite;
-  }
-  @keyframes gearFloat {
-    from { transform:translateY(0) rotate(0deg); opacity:.5; }
-    to   { transform:translateY(115vh) rotate(300deg); opacity:0; }
-  }
-  /* ---- 青雾主题（第十五关）：灰青渐变 + 漂移大雾团 ---- */
-  body.mist {
-    background: linear-gradient(#0d1a1e 0%, #1d3038 45%, #2e4a52 78%, #40606a 100%) fixed;
-  }
-  #sky-mist {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.mist #sky-mist { display:block; }
-  #sky-mist i {
-    position:absolute; border-radius:50%;
-    background:radial-gradient(ellipse at center, rgba(190,220,230,.28), rgba(190,220,230,0) 70%);
-    animation:mistDrift ease-in-out infinite alternate;
-  }
-  @keyframes mistDrift {
-    from { transform:translate(-8vw, 0) scale(1); }
-    to   { transform:translate(8vw, -3vh) scale(1.25); }
-  }
-  /* ---- 虚空主题（第十六关）：深蓝紫黑洞渐变 + 向中心吸入的星尘 ---- */
-  body.void {
-    background: radial-gradient(120% 120% at 50% 46%, #241040 0%, #150a2e 42%, #0a0518 78%, #04020c 100%) fixed;
-  }
-  #sky-void {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.void #sky-void { display:block; }
-  #sky-void i {
-    position:absolute; border-radius:50%;
-    background:#cfd8ff; box-shadow:0 0 6px rgba(160,140,255,.9);
-    animation:voidPull linear infinite;
-  }
-  @keyframes voidPull {
-    from { transform:translate(0,0) scale(1); opacity:.9; }
-    to   { transform:translate(30vw, 38vh) scale(.2); opacity:0; }
-  }
-  /* ---- 毒沼主题（第十七关）：暗绿沼泽 + 缓缓上浮的毒气泡 ---- */
-  body.swamp {
-    background: radial-gradient(120% 120% at 50% 44%, #2f5e33 0%, #1c3d24 45%, #0d1f14 80%, #050c08 100%) fixed;
-  }
-  #sky-swamp {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.swamp #sky-swamp { display:block; }
-  #sky-swamp i {
-    position:absolute; border-radius:50%;
-    background:rgba(150,240,120,.5); box-shadow:0 0 8px rgba(120,220,110,.65);
-    animation:swampBubble linear infinite;
-  }
-  @keyframes swampBubble {
-    from { transform:translateY(0) scale(.5); opacity:0; }
-    25%  { opacity:.9; }
-    to   { transform:translateY(-72vh) scale(1.2); opacity:0; }
-  }
-  /* 毒子（第十七关 venom）：紫绿毒泡裹住棋子，呼吸式脉动 */
-  .face.venom::after {
-    content:''; position:absolute; inset:-8%;
-    border-radius:50%; pointer-events:none;
-    background:radial-gradient(circle at 50% 62%, rgba(170,255,130,.6) 0%, rgba(110,200,90,.28) 55%, rgba(80,150,70,0) 76%);
-    box-shadow:0 0 10px rgba(140,240,120,.85), inset 0 0 8px rgba(200,255,170,.7);
-    animation:venomPulse 1.5s ease-in-out infinite;
-  }
-  @keyframes venomPulse {
-    0%,100% { transform:scale(1); opacity:.85; }
-    50%     { transform:scale(1.12); opacity:1; }
-  }
-  /* ---- 重力主题（第十八关）：靛蓝星云 + 上下对流的流光 ---- */
-  body.gravity {
-    background: radial-gradient(120% 120% at 50% 40%, #2b3a8f 0%, #1d2466 42%, #0d1040 78%, #05061c 100%) fixed;
-  }
-  #sky-gravity {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.gravity #sky-gravity { display:block; }
-  #sky-gravity i {
-    position:absolute; border-radius:50%;
-    background:#cdd9ff; box-shadow:0 0 7px rgba(150,175,255,.85);
-    animation:gravUp linear infinite;
-  }
-  #sky-gravity i.down { animation-name:gravDown; }
-  @keyframes gravUp {
-    from { transform:translateY(0); opacity:0; }
-    20%  { opacity:.9; }
-    to   { transform:translateY(-62vh); opacity:0; }
-  }
-  @keyframes gravDown {
-    from { transform:translateY(0); opacity:0; }
-    20%  { opacity:.9; }
-    to   { transform:translateY(62vh); opacity:0; }
-  }
-  /* 重力扫光：整盘平移时按方向扫过棋盘的一道横向光带 */
-  .grav-sweep {
-    position:absolute; left:0; right:0; height:36%;
-    pointer-events:none; z-index:6; filter:blur(2px);
-    background:linear-gradient(180deg, rgba(150,180,255,0) 0%, rgba(160,190,255,.5) 48%, rgba(150,180,255,0) 100%);
-  }
-  /* ---- 崩坏主题（第十九关）：赤黑裂纹 + 乱窜的余烬 ---- */
-  body.chaos {
-    background: radial-gradient(120% 120% at 50% 46%, #5a1410 0%, #33090c 45%, #17040a 80%, #060105 100%) fixed;
-  }
-  #sky-chaos {
-    position:fixed; top:0; right:0; bottom:0; left:0;
-    pointer-events:none; z-index:0; display:none; overflow:hidden;
-  }
-  body.chaos #sky-chaos { display:block; }
-  #sky-chaos i {
-    position:absolute; border-radius:50%;
-    background:#ffb066; box-shadow:0 0 8px rgba(255,110,50,.9);
-    animation:chaosEmber linear infinite;
-  }
-  @keyframes chaosEmber {
-    from { transform:translate(0,0) scale(1); opacity:.9; }
-    to   { transform:translate(14vw, -48vh) scale(.2); opacity:0; }
-  }
-  /* 崩塌主题（第二十关 rubble）：暗褐废墟渐变 */
-  body.rubble {
-    background: radial-gradient(120% 120% at 50% 30%, #6b4a2f 0%, #432c1c 48%, #241409 82%, #120a04 100%) fixed;
-  }
-  /* 棱镜主题（第二十一关 prism）：青紫棱镜渐变 */
-  body.prism {
-    background: radial-gradient(120% 120% at 50% 40%, #2a2f6e 0%, #3a2c66 46%, #211a44 80%, #0e0a22 100%) fixed;
-  }
-  /* 湮灭主题（第二十二关 ruin）：暗紫黑裂光渐变 */
-  body.ruin {
-    background: radial-gradient(120% 120% at 50% 44%, #3a1d52 0%, #241034 46%, #140820 80%, #06030c 100%) fixed;
-  }
-  /* 熔炉主题（第二十三关 forge）：暗红铁匠铺，底部透出炉火 */
-  body.forge {
-    background: radial-gradient(130% 110% at 50% 96%, #ff7a2a 0%, #a33412 26%, #5c1a0c 56%, #24090a 82%, #100405 100%) fixed;
-  }
-  /* 磁暴主题（第二十四关 magnetic）：墨蓝电弧 + 青紫磁场 */
-  body.magnetic {
-    background: radial-gradient(130% 120% at 50% 42%, #1d4a7a 0%, #16306a 34%, #0d1740 68%, #05081c 100%) fixed;
-  }
-  /* 幻彩主题（第二十五关 aurora）：粉紫极光渐变 */
-  body.aurora {
-    background: radial-gradient(125% 115% at 50% 40%, #5a2a7a 0%, #3a1656 38%, #200a38 70%, #0a0214 100%) fixed;
-  }
-  /* 风袭主题（第二十六关 gale）：青蓝风纹渐变 */
-  body.gale {
-    background: radial-gradient(130% 120% at 50% 45%, #1d6a7a 0%, #144a6a 36%, #0c2a4a 70%, #04101c 100%) fixed;
-  }
-  /* 密林主题（第二十七关 jungle）：深绿林间渐变 */
-  body.jungle {
-    background: radial-gradient(125% 120% at 50% 42%, #1d5a2a 0%, #143a20 38%, #0a2414 70%, #040e08 100%) fixed;
-  }
-  /* 花园主题（第二十八关 bloom）：暖粉花海渐变 */
-  body.bloom {
-    background: radial-gradient(125% 118% at 50% 42%, #7a2a5a 0%, #55184a 38%, #33103a 70%, #14041a 100%) fixed;
-  }
-  /* 墨潭主题（第二十九关 inkpond）：墨蓝深渊渐变 */
-  body.inkpond {
-    background: radial-gradient(125% 118% at 50% 42%, #1d2a5e 0%, #131c48 38%, #0b1030 70%, #030618 100%) fixed;
-  }
-  /* 星愿主题（第三十关 astral）：紫蓝星空渐变 */
-  body.astral {
-    background: radial-gradient(125% 118% at 50% 40%, #2a2470 0%, #1c1a56 38%, #101038 70%, #040418 100%) fixed;
-  }
-  /* 沙殿主题（第三十一关 sands）：金沙暖殿渐变 */
-  body.sands {
-    background: radial-gradient(125% 118% at 50% 40%, #7a5a20 0%, #553d16 38%, #33250e 70%, #140e04 100%) fixed;
-  }
-  /* 海湾主题（第三十二关 tide）：青碧海潮渐变 */
-  body.tide {
-    background: radial-gradient(125% 118% at 50% 42%, #1d6a6a 0%, #144e52 38%, #0b3038 70%, #02141a 100%) fixed;
-  }
-  /* 沙漠主题（第三十三关 mirage）：幻彩沙漠渐变 */
-  body.mirage {
-    background: radial-gradient(125% 118% at 50% 42%, #7a4a9a 0%, #5c3478 38%, #3a1e50 70%, #160820 100%) fixed;
-  }
-  /* 矿道主题（第三十四关 cavern）：岩谷深绿渐变 */
-  body.cavern {
-    background: radial-gradient(125% 118% at 50% 42%, #3d5a34 0%, #2b4426 38%, #1a2c18 70%, #081208 100%) fixed;
-  }
-  /* 草原主题（第三十五关 meadow）：暖阳草绿渐变 */
-  body.meadow {
-    background: radial-gradient(125% 118% at 50% 42%, #4a8a3a 0%, #35682a 38%, #20441c 70%, #0a1c08 100%) fixed;
-  }
-  /* 宝库主题（第三十六关 vault）：紫金宝库渐变 */
-  body.vault {
-    background: radial-gradient(125% 118% at 50% 42%, #6a5a1a 0%, #4e4014 38%, #30260c 70%, #120e04 100%) fixed;
-  }
-  /* 冰川主题（第三十七关 glacier）：冰蓝深渊渐变 */
-  body.glacier {
-    background: radial-gradient(125% 118% at 50% 42%, #1d4a7a 0%, #14375c 38%, #0c2340 70%, #040f1e 100%) fixed;
-  }
-  /* 电光主题（第三十八关 volt）：电紫蓝渐变 */
-  body.volt {
-    background: radial-gradient(125% 118% at 50% 42%, #2a3a8a 0%, #1e2a68 38%, #121a44 70%, #060a1e 100%) fixed;
-  }
-  /* 兰园主题（第三十九关 orchid）：兰粉紫渐变 */
-  body.orchid {
-    background: radial-gradient(125% 118% at 50% 42%, #6a2a6a 0%, #4e1e50 38%, #301230 70%, #120618 100%) fixed;
-  }
-  /* 裂谷主题（第四十关 chasm）：暗灰蓝渐变 */
-  body.chasm {
-    background: radial-gradient(125% 118% at 50% 42%, #3a4654 0%, #2a333e 38%, #1a2028 70%, #0a0d12 100%) fixed;
-  }
-  /* 星爆主题（第四十一关 nova）：金紫渐变 */
-  body.nova {
-    background: radial-gradient(125% 118% at 50% 42%, #5a2a7a 0%, #401e5c 38%, #28123a 70%, #0e0618 100%) fixed;
-  }
-  /* 紫晶主题（第四十二关 amethyst）：深紫罗兰渐变 */
-  body.amethyst {
-    background: radial-gradient(125% 118% at 50% 42%, #5a2e9a 0%, #3e1f6e 38%, #26124a 70%, #0b0518 100%) fixed;
-  }
-  /* 赤岩主题（第四十三关 canyon）：赭红砂岩渐变 */
-  body.canyon {
-    background: radial-gradient(125% 118% at 50% 42%, #7a3a22 0%, #5a2817 38%, #39170d 70%, #120604 100%) fixed;
-  }
-  /* 青玉主题（第四十四关 jade）：青碧玉石渐变 */
-  body.jade {
-    background: radial-gradient(125% 118% at 50% 42%, #1a6a5a 0%, #124e42 38%, #0a332b 70%, #03120f 100%) fixed;
-  }
-  /* 日蚀主题（第四十五关 eclipse）：墨黑金环渐变 */
-  body.eclipse {
-    background: radial-gradient(125% 118% at 50% 42%, #4a3a18 0%, #2e2410 38%, #1a150a 70%, #080603 100%) fixed;
-  }
-  /* 泻湖主题（第四十六关 lagoon）：青碧湖水渐变 */
-  body.lagoon {
-    background: radial-gradient(125% 118% at 50% 42%, #1a6a7a 0%, #124e5c 38%, #0a3340 70%, #031018 100%) fixed;
-  }
-  /* 余烬主题（第四十七关 ember）：暗红余烬渐变 */
-  body.ember {
-    background: radial-gradient(125% 118% at 50% 42%, #8a3a1a 0%, #662711 38%, #401608 70%, #140502 100%) fixed;
-  }
-  /* 王冠主题（第四十八关 crown）：靛蓝王座渐变 */
-  body.crown {
-    background: radial-gradient(125% 118% at 50% 42%, #3a2e6a 0%, #2a2050 38%, #1a1234 70%, #080410 100%) fixed;
-  }
-  /* 磁场光环（第二十四关 magnet）：从重心荡开的青蓝光环 */
-  .magnet-ring {
-    position:absolute; pointer-events:none; z-index:6; border-radius:50%;
-    border:2px solid rgba(130,220,255,.9);
-    box-shadow:0 0 16px rgba(120,210,255,.7), inset 0 0 12px rgba(160,230,255,.5);
-    transform:translate(-50%,-50%);
-  }
-  /* 裂隙光柱（第十九关 rift）：被撕开的整列亮起竖直红光 */
-  .rift-beam {
-    position:absolute; pointer-events:none; z-index:6;
-    transform-origin:50% 0; border-radius:6px;
-    background:linear-gradient(90deg, rgba(255,120,80,0) 0%, rgba(255,150,90,.85) 45%, rgba(255,90,60,.9) 55%, rgba(255,120,80,0) 100%);
-    box-shadow:0 0 18px rgba(255,110,60,.8);
-  }
-  /* ---- 盲雾（第十五关）：被雾裹住的棋子看不清品种 ----
-     只作用于内层 .face 的 img（filter 是静态样式不逐帧重绘）；
-     雾团盖在 face::after 上 —— applyBlind 的候选排除牢笼，不会和 .caged 的 ::after 打架。 */
-  .tile .face.blind img {
-    filter: blur(5px) brightness(.5) saturate(.4);
-    opacity:.9;
-  }
-  .tile .face.blind::after {
-    content:''; position:absolute; inset:-2px; border-radius:inherit;
-    background:radial-gradient(circle at 35% 30%, rgba(220,235,245,.75), rgba(180,205,220,.35) 55%, rgba(150,180,200,.15));
-    animation:blindPulse 2.2s ease-in-out infinite;
-  }
-  @keyframes blindPulse {
-    0%,100% { opacity:.85; }
-    50%     { opacity:.55; }
-  }
-  /* ---- 新机制特效：冲击波环 / 齿轮光环 / 虚空黑洞 ----
-     全部挂在 boardEl 上的独立节点，pointer-events:none，不碰棋子定位。 */
-  .shock-ring {
-    position:absolute; pointer-events:none; z-index:6;
-    border-radius:50%; border:3px solid #fff;
-    box-shadow:0 0 12px rgba(255,255,255,.5);
-  }
-  .gear-ring {
-    position:absolute; pointer-events:none; z-index:6;
-    border-radius:50%; border:5px dashed #e9c46a;
-    box-shadow:0 0 18px rgba(233,196,106,.45), inset 0 0 16px rgba(233,196,106,.3);
-  }
-  .void-hole {
-    position:absolute; pointer-events:none; z-index:6; border-radius:50%;
-    background:radial-gradient(circle, #000 0%, #1a0b2e 38%, rgba(90,40,160,.55) 62%, rgba(122,92,255,0) 78%);
-  }
-  .void-hole::before {
-    content:''; position:absolute; inset:-12%; border-radius:50%;
-    background:conic-gradient(from 0deg, rgba(122,92,255,0) 0deg, rgba(122,92,255,.8) 60deg, rgba(255,255,255,.9) 90deg, rgba(122,92,255,0) 150deg, rgba(122,92,255,.7) 240deg, rgba(255,255,255,.85) 270deg, rgba(122,92,255,0) 330deg);
-    filter:blur(2px);
-    animation:voidSpin 1.1s linear infinite;
-  }
-  @keyframes voidSpin { to { transform:rotate(360deg); } }
 
 
   /* 滑向不可去的格子（棋盘外 / 菱形缺角 / 牢笼）时的轻反馈。
@@ -1479,18 +1153,66 @@
     z-index:2; margin-top:12px; margin-bottom:16px; background:rgba(255,255,255,.85); color:#2f6fd0; font-weight:900;
     padding:6px 22px; border-radius:999px; font-size:16px; box-shadow:0 3px 6px rgba(60,100,170,.25);
   }
+  /* 首页顶部精简工具栏：左侧轻毛玻璃图标胶囊（战绩/池塘/成就/壁纸/出题），右侧设置齿轮 */
+  #home-top-bar {
+    position:relative; width:100%; max-width:460px; z-index:6;
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
+    margin-bottom:auto; padding-bottom:10px; flex-shrink:0;
+  }
+  #home-tools {
+    display:flex; align-items:center; gap:5px; flex-wrap:nowrap;
+    overflow-x:auto; padding:5px 2px 2px;
+  }
+  #home-tools::-webkit-scrollbar { display:none; }
+  .ht-btn {
+    position:relative; border:1.5px solid rgba(255,255,255,.65); border-radius:13px;
+    background:rgba(255,255,255,.32); color:#1e4d8c; cursor:pointer; font-family:inherit;
+    padding:5px 7px; display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; min-width:42px; flex-shrink:0;
+    box-shadow:0 4px 12px rgba(40,85,145,.16), inset 0 1px 0 rgba(255,255,255,.78);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    transition:transform .12s, background .18s;
+  }
+  .ht-btn svg { width:19px; height:19px; display:block; stroke:currentColor; }
+  .ht-btn span { font-size:10px; font-weight:900; line-height:1; letter-spacing:.2px; white-space:nowrap; }
+  .ht-btn:active { transform:scale(.92); background:rgba(255,255,255,.52); }
+  .ht-btn.ht-stats { color:#2c5fb8; }
+  .ht-btn.ht-pond { color:#167a6e; }
+  .ht-btn.ht-ach { color:#b86b08; }
+  .ht-btn.ht-wp { color:#7a3ab8; }
+  .ht-btn.ht-maker { color:#c9425a; }
+  .ht-btn.ht-codex { color:#2678b5; }
+  .ht-badge {
+    position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px;
+    border-radius:999px; background:linear-gradient(180deg,#ffbe3b,#e88514); color:#fff;
+    font-size:9px; font-weight:900; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 5px rgba(160,80,0,.35); border:1.5px solid #fff;
+  }
+  #home-gear {
+    pointer-events:auto; flex-shrink:0;
+    width:44px; height:44px; border-radius:14px; border:1.5px solid rgba(255,255,255,.65);
+    background:rgba(255,255,255,.32); color:#275ca8;
+    box-shadow:0 4px 12px rgba(40,85,145,.18), inset 0 1px 0 rgba(255,255,255,.78);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    cursor:pointer; transition:transform .12s, background .18s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #home-gear svg { width:21px; height:21px; display:block; }
+  #home-gear:active { transform:scale(.92); background:rgba(255,255,255,.52); }
+
   /* 首页底部扩展玩法浮岛 Dock：放入流内居中排布，轻毛玻璃质感，任何屏高下都不会与上方按钮/进度条重叠 */
   #home-dock {
     position:relative; z-index:5; margin-top:12px;
     display:flex; align-items:center; justify-content:center; gap:10px;
     padding:7px 10px; border-radius:22px;
-    background:rgba(255,255,255,.26);
-    border:1.5px solid rgba(255,255,255,.55);
-    box-shadow:0 8px 22px rgba(35,75,130,.18), inset 0 1px 0 rgba(255,255,255,.68);
+    background:rgba(255,255,255,.28);
+    border:1.5px solid rgba(255,255,255,.6);
+    box-shadow:0 8px 22px rgba(35,75,130,.18), inset 0 1px 0 rgba(255,255,255,.72);
     backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
     max-width:calc(100vw - 20px); flex-shrink:0;
   }
-  #home { padding:16px 0 18px; overflow-y:auto; }
+  #home { padding:10px 12px 16px; overflow-y:auto; }
+  #home-dock { margin-top:auto; }
   #mascot-space-trigger, #pacman-trigger, #backrooms-trigger {
     position:relative; width:86px; height:86px; border:1px solid rgba(255,255,255,.45);
     padding:4px 2px; border-radius:15px;
@@ -1570,9 +1292,14 @@
   }
   #backrooms-trigger:active { transform:scale(.92); animation:none; }
 
-  /* 窄屏 / 矮屏：Dock 与副标题留白各收紧一档，一屏内完整呈现不拥挤 */
+  /* 窄屏 / 矮屏：顶部工具栏与 Dock 各收紧一档，一屏内完整呈现不拥挤 */
   @media (max-width:360px), (max-height:700px) {
-    #home-sub { margin-bottom:20px; }
+    #home { padding:8px 10px 12px; }
+    .ht-btn { padding:4px 6px; min-width:38px; border-radius:11px; }
+    .ht-btn svg { width:16px; height:16px; }
+    .ht-btn span { font-size:9px; }
+    #home-gear { width:38px; height:38px; border-radius:12px; }
+    #home-sub { margin-bottom:16px; }
     #home-dock { margin-top:8px; gap:7px; padding:5px 8px; border-radius:18px; }
     #mascot-space-trigger, #pacman-trigger, #backrooms-trigger { width:74px; height:74px; border-radius:13px; }
     #mascot-space-trigger img { width:46px; height:46px; }
@@ -1582,7 +1309,8 @@
   }
   /* 手机横屏：高度极矮时收成紧凑条 */
   @media (orientation:landscape) and (max-height:520px) {
-    #home-sub { margin-bottom:10px; }
+    #home { padding:50px 10px 10px; }
+    #home-sub { margin-bottom:8px; }
     #home-dock { margin-top:6px; gap:6px; padding:4px 6px; border-radius:15px; }
     #mascot-space-trigger, #pacman-trigger, #backrooms-trigger { width:58px; height:62px; border-radius:11px; }
     #mascot-space-trigger img { width:36px; height:36px; }
@@ -1917,39 +1645,170 @@
     #pond-scene .pond-item { zoom:.78; }
     .pond-card { flex-basis:91px; height:104px; }
   }
-  /* 每日挑战 / 无尽模式 / 战绩：与壁纸同档的小号胶囊按钮，两行成对排布省纵向空间 */
-  #home-mode-row, #home-util-row {
-    display:flex; gap:10px; justify-content:center; align-items:center;
-    margin-top:8px; position:relative; z-index:2;
+  /* 池塘昼夜切换 */
+  .pond-mode-btn {
+    border:1.5px solid rgba(110,167,236,.45); border-radius:999px;
+    background:#eef6ff; color:#2b63b8; font-family:inherit;
+    font-size:12px; font-weight:800; padding:4px 10px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:4px; margin-top:6px;
+    transition:transform .1s, background .2s, color .2s;
   }
-  #btn-daily, #btn-endless, #btn-stats, #btn-pond {
+  .pond-mode-btn:active { transform:scale(.94); }
+  #pond-scene.night-pond {
+    background:linear-gradient(#0b1332 0%, #162454 34%, #1f3469 40%, #102a4c 42%, #08182e 100%);
+    box-shadow:inset 0 -8px 22px rgba(0,0,0,.5), inset 0 4px 14px rgba(120,160,255,.15);
+  }
+  #pond-scene.night-pond .ps-sun {
+    background:radial-gradient(circle at 35% 35%, #fffce6, #ffe89e 70%);
+    box-shadow:0 0 24px 8px rgba(255,235,160,.45);
+  }
+  #pond-scene.night-pond .ps-cloud { opacity:.22; }
+  #pond-scene.night-pond .ps-wave { background:rgba(160,200,255,.3); }
+  #pond-scene.night-pond .pi-lantern { filter:drop-shadow(0 0 12px rgba(255,190,70,.95)); }
+  #pond-scene .ps-firefly {
+    display:none; position:absolute; width:5px; height:5px; border-radius:50%;
+    background:#e8ff8a; box-shadow:0 0 10px 3px rgba(220,255,100,.85);
+    animation:ffFloat 4.2s ease-in-out infinite; pointer-events:none;
+  }
+  #pond-scene.night-pond .ps-firefly { display:block; }
+  @keyframes ffFloat {
+    0%,100% { transform:translate(0,0) scale(.8); opacity:.4; }
+    50% { transform:translate(14px,-16px) scale(1.25); opacity:1; }
+  }
+
+  /* 每日挑战 / 无尽模式 / Boss挑战：首页主玩法行，带精致 SVG 图标 */
+  #home-mode-row {
+    display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap;
+    margin-top:10px; position:relative; z-index:2; max-width:min(420px, 94vw);
+  }
+  #btn-daily, #btn-endless, #btn-boss, #btn-blitz {
     margin-top:0; border:none; cursor:pointer; font-family:inherit;
-    font-size:14px; font-weight:900; color:#fff; letter-spacing:1px;
-    padding:7px 18px; border-radius:999px;
-    text-shadow:0 2px 3px rgba(60,60,40,.4);
+    font-size:13.5px; font-weight:900; color:#fff; letter-spacing:.5px;
+    padding:8px 14px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:5px;
+    text-shadow:0 1.5px 2px rgba(50,40,30,.4);
     transition:transform .1s;
   }
+  #btn-daily svg, #btn-endless svg, #btn-boss svg, #btn-blitz svg { width:16px; height:16px; flex-shrink:0; }
+  #btn-blitz {
+    background:linear-gradient(180deg,#48d1ff,#1f8fe6);
+    box-shadow:0 4px 0 #1362a6, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 14px rgba(25,130,220,.32);
+  }
+  #btn-blitz:active { transform:scale(.95); box-shadow:0 2px 0 #1362a6; }
+
+  /* ---------- 机制图鉴弹窗 ---------- */
+  #codex-tabs { display:flex; justify-content:center; gap:6px; margin:4px 0 10px; }
+  #codex-grid {
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
+    max-height:56vh; overflow-y:auto; padding:2px 1px 4px;
+  }
+  .cdx-card {
+    padding:9px 9px; border-radius:14px;
+    border:1.5px solid rgba(110,167,236,.38);
+    background:linear-gradient(180deg,#ffffff,#f2f7ff);
+    box-shadow:0 3px 8px rgba(70,110,180,.1);
+  }
+  .cdx-card.buff { border-color:rgba(76,188,130,.5); background:linear-gradient(180deg,#ffffff,#eefcf4); }
+  .cdx-head { display:flex; align-items:center; gap:5px; margin-bottom:4px; }
+  .cdx-ic { font-size:16px; line-height:1; }
+  .cdx-name { font-size:12.5px; font-weight:900; color:#234a82; }
+  .cdx-tag {
+    margin-left:auto; font-size:9.5px; font-weight:900; padding:1px 6px; border-radius:999px;
+    background:rgba(235,96,96,.14); color:#c93d3d;
+  }
+  .cdx-card.buff .cdx-tag { background:rgba(46,184,114,.16); color:#1a824d; }
+  .cdx-desc { font-size:11px; font-weight:700; color:#5b7394; line-height:1.4; }
   #btn-daily {
-    background:linear-gradient(#7ed957,#4caf3f);
-    box-shadow:0 4px 0 #2f8c2a, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(60,150,50,.3);
+    background:linear-gradient(180deg,#7ed957,#4caf3f);
+    box-shadow:0 4px 0 #2f8c2a, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(60,150,50,.28);
   }
   #btn-daily:active { transform:scale(.95); box-shadow:0 2px 0 #2f8c2a; }
   #btn-daily.done { filter:saturate(.55) brightness(.94); }
   #btn-endless {
-    background:linear-gradient(#ffb45e,#f2811d);
-    box-shadow:0 4px 0 #c25f0a, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(200,110,30,.3);
+    background:linear-gradient(180deg,#ffb45e,#f2811d);
+    box-shadow:0 4px 0 #c25f0a, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(200,110,30,.28);
   }
   #btn-endless:active { transform:scale(.95); box-shadow:0 2px 0 #c25f0a; }
-  #btn-stats {
-    background:linear-gradient(#8fb6f5,#5a86dd);
-    box-shadow:0 4px 0 #3a5cb0, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(70,100,180,.3);
+  #btn-boss {
+    background:linear-gradient(180deg,#ff6b7a,#d93654);
+    box-shadow:0 4px 0 #9e1c36, inset 0 2px 3px rgba(255,255,255,.5), 0 6px 14px rgba(190,35,65,.32);
   }
-  #btn-stats:active { transform:scale(.95); box-shadow:0 2px 0 #3a5cb0; }
-  #btn-pond {
-    background:linear-gradient(#5fd6c8,#2fa8a0);
-    box-shadow:0 4px 0 #1e7a74, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(40,140,130,.3);
+  #btn-boss:active { transform:scale(.95); box-shadow:0 2px 0 #9e1c36; }
+
+  /* ---------- 成就解锁横幅 & 成就馆弹窗 ---------- */
+  #ach-banner {
+    position:fixed; top:14px; left:50%; transform:translate(-50%, -140%); z-index:9990;
+    display:flex; align-items:center; gap:10px;
+    padding:9px 16px 9px 12px; border-radius:18px;
+    background:linear-gradient(135deg, #252b48, #3b2d5e);
+    border:1.5px solid rgba(255,214,102,.78); color:#fff;
+    box-shadow:0 10px 28px rgba(15,18,40,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .38s cubic-bezier(.22,1.15,.36,1), opacity .3s;
+    opacity:0; pointer-events:none; max-width:min(360px, 92vw);
   }
-  #btn-pond:active { transform:scale(.95); box-shadow:0 2px 0 #1e7a74; }
+  #ach-banner.show { transform:translate(-50%, 0); opacity:1; }
+  .ab-icon {
+    width:38px; height:38px; border-radius:12px; flex-shrink:0;
+    background:linear-gradient(135deg,#ffe27a,#f5a623); color:#5e2d00;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    box-shadow:0 3px 8px rgba(245,166,35,.4);
+  }
+  .ab-tag { font-size:10px; font-weight:900; color:#ffd76a; letter-spacing:1px; text-transform:uppercase; }
+  .ab-name { font-size:14px; font-weight:900; color:#fff; margin-top:1px; }
+  #ach-summary {
+    text-align:center; font-size:13px; font-weight:800; color:#4f73a8; margin:4px 0 8px;
+  }
+  #ach-grid {
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
+    max-height:56vh; overflow-y:auto; padding:2px 1px 4px;
+  }
+  .ach-card {
+    padding:10px 9px; border-radius:15px;
+    border:1.5px solid rgba(255,196,74,.65);
+    background:linear-gradient(180deg, #fffdf5, #fff3d4);
+    box-shadow:0 4px 10px rgba(180,120,20,.14), inset 0 1px 0 #fff;
+    display:flex; align-items:center; gap:8px;
+  }
+  .ach-card.locked {
+    border-color:rgba(170,190,215,.45); background:linear-gradient(180deg,#f7f9fc,#edf2f8);
+    box-shadow:none; filter:grayscale(.75); opacity:.72;
+  }
+  .ach-ic {
+    width:34px; height:34px; border-radius:10px; flex-shrink:0;
+    background:linear-gradient(135deg,#ffe27a,#ffb83b);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .ach-card.locked .ach-ic { background:#dce5f2; }
+  .ach-meta { min-width:0; }
+  .ach-t { font-size:12.5px; font-weight:900; color:#2b4a78; line-height:1.25; }
+  .ach-d { font-size:10.5px; font-weight:700; color:#6c82a3; margin-top:2px; line-height:1.3; }
+
+  /* ---------- 自定义关卡出题器弹窗 ---------- */
+  .cr-sec { margin-top:10px; }
+  .cr-label { font-size:12px; font-weight:900; color:#45689e; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; }
+  .cr-input {
+    width:100%; padding:8px 11px; border-radius:12px; border:1.5px solid rgba(110,167,236,.45);
+    background:#f7fbff; color:#1f4478; font:inherit; font-size:13px; font-weight:700; outline:none;
+  }
+  .cr-input:focus { border-color:#4f87d8; background:#fff; }
+  .cr-pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .cr-pill {
+    border:1.5px solid rgba(110,167,236,.4); border-radius:999px; background:#f2f7ff;
+    color:#3a64a6; font:inherit; font-size:12px; font-weight:800; padding:5px 10px; cursor:pointer;
+    transition:transform .1s, background .15s, color .15s;
+  }
+  .cr-pill:active { transform:scale(.94); }
+  .cr-pill.on { background:linear-gradient(180deg,#7db4f2,#4f87d8); color:#fff; border-color:transparent; box-shadow:0 3px 8px rgba(63,111,192,.3); }
+  .cr-swatches { display:flex; flex-wrap:wrap; gap:7px; }
+  .cr-swatch {
+    width:28px; height:28px; border-radius:50%; border:2.5px solid #fff; cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.2); transition:transform .12s;
+  }
+  .cr-swatch.on { transform:scale(1.16); box-shadow:0 0 0 2.5px #2f6fd0, 0 3px 8px rgba(0,0,0,.25); }
+  .cr-range { width:100%; accent-color:#4f87d8; }
+  .cr-import-row { display:flex; gap:6px; margin-top:6px; }
+  .cr-import-row .cr-input { flex:1; font-size:12px; }
+  .cr-import-row .btn { padding:7px 12px; font-size:12px; white-space:nowrap; }
   /* 战绩面板：汇总卡片 + 可滚动的逐关列表 */
   #stats-summary { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .stat-card {
@@ -2534,16 +2393,8 @@
   #level-tip { text-align:center; color:#7f93ad; font-size:13px; font-weight:700; margin-top:12px; }
   #home-hill {
     position:absolute; bottom:-60px; left:-10%; width:120%; height:180px; border-radius:50% 50% 0 0;
-    background:linear-gradient(#8fce6e,#69b44b);
+    background:linear-gradient(#8fce6e,#69b44b); pointer-events:none;
   }
-  #home-gear {
-    position:absolute; top:16px; right:16px; z-index:3;
-    width:46px; height:46px; border-radius:50%; border:2px solid rgba(63,111,192,.5);
-    background:linear-gradient(180deg,#8abdf3,#5793e0); color:#fff; font-size:22px;
-    box-shadow:0 5px 12px rgba(63,111,192,.35), inset 0 1.5px 0 rgba(255,255,255,.55);
-    cursor:pointer; transition:transform .1s;
-  }
-  #home-gear:active { transform:scale(.92); }
   /* ---------- 开场加载遮罩 ----------
      z-index 压过 #home(100)/面板(200)/toast(9999 以外一切层级)；fixed 全屏
      不用 inset（Chrome 87+ 才支持，基线 61 要四边写全）；logo 排版不用 flex
@@ -2678,7 +2529,38 @@ try{
 </div>
 <!-- 开始页 -->
 <div id="home">
-  <button id="home-gear" title="设置" data-i18n-title="settings">⚙️</button>
+  <div id="home-top-bar">
+    <div id="home-tools">
+      <button class="ht-btn ht-stats" id="btn-stats" onclick="openStats()" title="战绩" data-i18n-title="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+        <span data-i18n="stats_short">战绩</span>
+      </button>
+      <button class="ht-btn ht-pond" id="btn-pond" onclick="openPond()" title="池塘" data-i18n-title="pond">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.5 2.5 7 6.2 7 10a7 7 0 1 1-14 0c0-3.8 2.5-7.5 7-10z"/><path d="M12 10v7"/><path d="M9 14c1 .8 2 1.2 3 1.2s2-.4 3-1.2"/></svg>
+        <span data-i18n="pond_short">池塘</span>
+      </button>
+      <button class="ht-btn ht-ach" id="btn-ach" onclick="openAchievements()" title="成就" data-i18n-title="ach_title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span data-i18n="ach_short">成就</span>
+        <b class="ht-badge" id="home-ach-badge">0</b>
+      </button>
+      <button class="ht-btn ht-wp" id="btn-wallpaper" onclick="openWallpaper()" title="壁纸" data-i18n-title="wallpapers">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <span data-i18n="wp_short">壁纸</span>
+      </button>
+      <button class="ht-btn ht-maker" id="btn-creator" onclick="openCreator()" title="出题" data-i18n-title="creator_title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span data-i18n="creator_short">出题</span>
+      </button>
+      <button class="ht-btn ht-codex" id="btn-codex" onclick="openCodex()" title="图鉴" data-i18n-title="codex_title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span data-i18n="codex_short">图鉴</span>
+      </button>
+    </div>
+    <button id="home-gear" title="设置" data-i18n-title="settings" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
   <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
   <div id="home-hill"></div>
   <span class="home-bubble" style="top:20%;left:12%;"><img src="naiwa/1/b.webp" alt=""></span>
@@ -2691,13 +2573,22 @@ try{
   <button id="btn-start"><img class="btn-face" src="naiwa/start/start_btn.webp" alt="" draggable="false"><span data-i18n="start">开始</span></button>
   <button id="btn-levels" onclick="openLevels()" data-i18n="pick_level">选择关卡</button>
   <div id="home-mode-row">
-    <button id="btn-daily" onclick="startDaily()"><span id="daily-label" data-i18n="daily">📅 每日挑战</span></button>
-    <button id="btn-endless" onclick="startEndless()" data-i18n="endless">♾️ 无尽模式</button>
-  </div>
-  <div id="home-util-row">
-    <button id="btn-stats" onclick="openStats()" data-i18n="stats">📊 战绩</button>
-    <button id="btn-pond" onclick="openPond()" data-i18n="pond">🐸 池塘</button>
-    <button id="btn-wallpaper" onclick="openWallpaper()" data-i18n="wallpapers">🎨 壁纸</button>
+    <button id="btn-daily" onclick="startDaily()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+      <span id="daily-label" data-i18n="daily_short">每日挑战</span>
+    </button>
+    <button id="btn-endless" onclick="startEndless()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
+      <span data-i18n="endless_short">无尽模式</span>
+    </button>
+    <button id="btn-boss" onclick="startBoss()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>
+      <span data-i18n="boss_btn">Boss挑战</span>
+    </button>
+    <button id="btn-blitz" onclick="startBlitz()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span data-i18n="blitz_btn">60秒极速</span>
+    </button>
   </div>
   <div id="home-level-tag"><span id="home-level-pre">当前进度：第 </span><span id="home-level">1</span><span id="home-level-post"> 关</span></div>
   <div id="home-best"></div>
@@ -2714,8 +2605,8 @@ try{
 
   <!-- 顶部栏 -->
   <div id="topbar">
-    <div class="stat-panel">
-      <div class="label" data-i18n="moves">步数</div>
+    <div class="stat-panel" id="moves-panel">
+      <div class="label" id="moves-label" data-i18n="moves">步数</div>
       <div class="value" id="moves-num">25</div>
     </div>
     <div id="goal-panel">
@@ -2726,7 +2617,25 @@ try{
       <div class="label" data-i18n="score">分数</div>
       <div class="value" id="score-num">0</div>
     </div>
-    <button id="gear-btn" title="设置" data-i18n-title="settings">⚙️</button>
+    <button id="gear-btn" title="设置" data-i18n-title="settings" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- Boss 挑战血条（仅 Boss 模式显示） -->
+  <div id="boss-bar" class="hide">
+    <div class="boss-avatar"><img id="boss-img" src="naiwa/over/jingdai.webp" alt="" draggable="false"></div>
+    <div class="boss-info">
+      <div class="boss-top">
+        <span class="boss-name" id="boss-name">呆萌大奶蛋</span>
+        <span class="boss-stage" id="boss-stage">Lv.1</span>
+        <span class="boss-atk" id="boss-atk">4步后反击</span>
+      </div>
+      <div class="boss-hp-track">
+        <div id="boss-hp-fill"></div>
+        <div id="boss-hp-txt">900 / 900</div>
+      </div>
+    </div>
   </div>
 
   <!-- 局内机制倒计时条（无机制关自动隐藏） -->
@@ -2853,7 +2762,10 @@ try{
         <h2 data-i18n="pond_title">奶蛙池塘</h2>
         <p data-i18n="pond_intro">把冒险收集的星星，变成池塘里的新朋友。</p>
       </div>
-      <div class="pond-star-count"><strong id="pond-star-total">0</strong><span> / 123 ★</span></div>
+      <div class="pond-star-count">
+        <strong id="pond-star-total">0</strong><span> / 123 ★</span>
+        <button type="button" class="pond-mode-btn" id="pond-mode-btn" onclick="togglePondNight()">🌙 夜景</button>
+      </div>
     </div>
     <div class="pond-progress-track"><span id="pond-progress-fill"></span></div>
     <div id="pond-progress"></div>
@@ -3000,7 +2912,78 @@ try{
 </div>
 
 
+<!-- 成就馆弹窗 -->
+<div class="overlay" id="ach-overlay">
+  <div class="panel">
+    <div class="panel-title"><span data-i18n="ach_title">成就徽章</span></div>
+    <button class="panel-close" data-close="ach-overlay">✕</button>
+    <div id="ach-summary"></div>
+    <div id="ach-grid"></div>
+  </div>
+</div>
+
+<!-- 自定义关卡出题器弹窗 -->
+<div class="overlay" id="creator-overlay">
+  <div class="panel">
+    <div class="panel-title"><span data-i18n="creator_title">关卡出题器</span></div>
+    <button class="panel-close" data-close="creator-overlay">✕</button>
+    <div class="cr-sec">
+      <div class="cr-label"><span data-i18n="cr_name">关卡名称</span></div>
+      <input class="cr-input" id="cr-name" type="text" maxlength="16" placeholder="我的魔鬼关">
+    </div>
+    <div class="cr-sec">
+      <div class="cr-label"><span data-i18n="cr_shape">棋盘形状</span></div>
+      <div class="cr-pills" id="cr-shapes"></div>
+    </div>
+    <div class="cr-sec">
+      <div class="cr-label"><span data-i18n="cr_theme">视觉主题</span></div>
+      <div class="cr-swatches" id="cr-themes"></div>
+    </div>
+    <div class="cr-sec">
+      <div class="cr-label"><span data-i18n="cr_moves">步数</span><b id="cr-moves-val">22</b></div>
+      <input class="cr-range" id="cr-moves" type="range" min="12" max="35" step="1" value="22">
+    </div>
+    <div class="cr-sec">
+      <div class="cr-label"><span data-i18n="cr_diff">目标难度</span></div>
+      <div class="cr-pills" id="cr-diffs"></div>
+    </div>
+    <div class="cr-sec">
+      <div class="cr-label"><span data-i18n="cr_mechs">附加机制（最多选 2 个）</span><b id="cr-mechs-cnt">0/2</b></div>
+      <div class="cr-pills" id="cr-mechs"></div>
+    </div>
+    <div class="panel-btns" style="margin-top:14px;">
+      <button class="btn btn-green" onclick="playCreatorLevel()" data-i18n="cr_play">立即试玩</button>
+      <button class="btn btn-orange" onclick="copyCreatorLink()" data-i18n="cr_share">复制挑战链接</button>
+    </div>
+    <div class="cr-sec" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(110,167,236,.35);">
+      <div class="cr-label"><span data-i18n="cr_import_lbl">导入好友挑战码 / 链接</span></div>
+      <div class="cr-import-row">
+        <input class="cr-input" id="cr-import" type="text" placeholder="粘贴 NW1-... 或完整链接">
+        <button class="btn btn-blue" onclick="playImportedCode()" data-i18n="cr_go">挑战</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 机制图鉴弹窗 -->
+<div class="overlay" id="codex-overlay">
+  <div class="panel">
+    <div class="panel-title"><span data-i18n="codex_title">机制图鉴</span></div>
+    <button class="panel-close" data-close="codex-overlay">✕</button>
+    <div id="codex-tabs"></div>
+    <div id="codex-grid"></div>
+  </div>
+</div>
+
+<div id="ach-banner" aria-live="polite">
+  <div class="ab-icon" id="ab-icon">🏆</div>
+  <div>
+    <div class="ab-tag" id="ab-tag">成就解锁</div>
+    <div class="ab-name" id="ab-name"></div>
+  </div>
+</div>
 <div id="toast"></div>
+<canvas id="fx-cv"></canvas>
 <canvas id="confetti-cv"></canvas>
 
 <script src="notice.js"></script>
@@ -4855,13 +4838,50 @@ const I18N = {
     surge_hit:'星爆！特殊棋子降临', surge_note:'本关：每 6 步随机一枚棋子升级成特殊棋子',
     share_win:'成功通关 ·', share_try:'挑战 ·',
     start:'开始', pick_level:'选择关卡',
-    daily:'📅 每日挑战', daily_done:'今日已完成 ✓', daily_result:'每日挑战',
-    endless:'♾️ 无尽模式', endless_name:'无尽模式 · 第 {n} 轮', round_next:'下一轮',
-    stats:'📊 战绩', stats_title:'战绩统计',
+    daily:'📅 每日挑战', daily_short:'每日挑战', daily_done:'今日已完成 ✓', daily_result:'每日挑战',
+    endless:'♾️ 无尽模式', endless_short:'无尽模式', endless_name:'无尽模式 · 第 {n} 轮', round_next:'下一轮',
+    boss_btn:'Boss挑战', boss_title:'Boss 挑战 · Lv.{n}', boss_next:'下一位 Boss',
+    blitz_btn:'60秒极速', blitz_title:'60秒极速冲分', blitz_time:'时间', blitz_best_tag:'历史最高',
+    blitz_win_text:'时间到！60 秒内狂揽 {n} 分！', blitz_again:'再来一局', st_blitz:'60秒极速',
+    codex_short:'图鉴', codex_title:'机制图鉴', codex_all:'全部', codex_hazard:'干扰', codex_buff:'增益',
+    codex_tag_hazard:'干扰', codex_tag_buff:'增益',
+    boss_atk_in:'{n}步后反击', boss_skill_freeze:'Boss 释放寒霜！冰封了棋子',
+    boss_skill_ink:'Boss 泼出墨水！染黑了棋子', boss_skill_rock:'Boss 投掷巨石！压碎了棋盘',
+    boss_win_text:'成功击败 {name}！（剩余 {n} 步）', boss_lose_text:'{name} 还剩 {hp} 血，再挑战一次！',
+    boss_1:'呆萌大奶蛋', boss_2:'墨镜蛙老板', boss_3:'深渊魔蛋王',
+    combo_rr:'双彩球·全屏清空！', combo_rs:'彩球+条纹·全色横扫！', combo_rb:'彩球+炸弹·全色狂爆！',
+    combo_bb:'双炸弹·5×5 超大爆破！', combo_sb:'条纹+炸弹·巨型十字清屏！', combo_ss:'双条纹·十字全清！',
+    stats:'📊 战绩', stats_short:'战绩', stats_title:'战绩统计',
+    pond:'🐸 池塘', pond_short:'池塘', pond_title:'奶蛙池塘',
+    pond_night:'🌙 夜景', pond_day:'☀️ 日景',
+    wp_short:'壁纸',
+    ach_short:'成就', ach_title:'成就徽章', ach_unlocked_tag:'成就解锁', ach_progress:'已解锁 {n} / {m}',
+    ach_first_win:'初露锋芒', ach_first_win_d:'通关第 1 关',
+    ach_star_30:'摘星达人', ach_star_30_d:'累计收集 30 颗星',
+    ach_star_100:'星辰收藏家', ach_star_100_d:'累计收集 100 颗星',
+    ach_combo_5:'连锁狂魔', ach_combo_5_d:'单步达成 5 连击以上',
+    ach_special_combo:'王炸合体', ach_special_combo_d:'触发 1 次特殊棋子联动',
+    ach_no_booster:'纯粹实力', ach_no_booster_d:'不用任何道具三星通关',
+    ach_daily_3:'每日打卡', ach_daily_3_d:'累计完成 3 天每日挑战',
+    ach_endless_5:'无尽征途', ach_endless_5_d:'无尽模式达到第 5 轮',
+    ach_boss_slayer:'魔王克星', ach_boss_slayer_d:'击败 1 位奶蛙 Boss',
+    ach_boss_master:'终极驯蛋师', ach_boss_master_d:'击败第 3 阶 Boss',
+    ach_pac_clear:'吃豆高手', ach_pac_clear_d:'吃豆人小游戏通关',
+    ach_custom_play:'关卡设计师', ach_custom_play_d:'游玩或分享 1 次自定义关卡',
+    creator_short:'出题', creator_title:'关卡出题器',
+    cr_name:'关卡名称', cr_default_name:'我的魔鬼关', cr_shape:'棋盘形状', cr_theme:'视觉主题',
+    cr_moves:'步数', cr_diff:'目标难度', cr_mechs:'附加机制（最多选 2 个）',
+    cr_play:'立即试玩', cr_share:'复制挑战链接', cr_import_lbl:'导入好友挑战码 / 链接', cr_go:'挑战',
+    cr_copied:'已复制挑战链接，快发给好友试试！', cr_copy_fallback:'已生成挑战码，请长按复制',
+    cr_bad_code:'挑战码格式不对，请检查后重试', cr_max2:'最多只能选 2 个机制哦',
+    cr_loaded:'收到好友挑战：{name}',
+    cr_sh_full:'满盘 7×7', cr_sh_diamond:'菱形', cr_sh_circle:'圆形', cr_sh_cut:'切角方', cr_sh_cross:'十字', cr_sh_big:'大盘 8×8',
+    cr_df_easy:'轻松', cr_df_mid:'标准', cr_df_hard:'地狱',
+    custom_result:'自定义：{name}',
     st_stars:'累计星星', st_cleared:'已通关',
     st_daily:'每日挑战', st_days:'{n} 天', st_streak:'连 {n}',
     st_endless:'无尽最佳', st_rounds:'{n} 轮', st_best:'最高分', st_none:'未挑战',
-    pond:'🐸 池塘', pond_title:'奶蛙池塘', pond_intro:'把冒险收集的星星，变成池塘里的新朋友。', pond_collection:'池塘图鉴', pond_unlocked:'已发现 {n} / {m}',
+    pond_intro:'把冒险收集的星星，变成池塘里的新朋友。', pond_collection:'池塘图鉴', pond_unlocked:'已发现 {n} / {m}',
     pond_sum:'累计收集 <b>{n}</b> / {m} ★', pond_next:'下一个：{name}（还差 {n}★）', pond_all:'池塘已经住满了，谢谢你 🐸💛',
     pond_locked:'还差 {n} 颗星才能解锁',
     pond_lily:'小荷叶', pond_frogA:'小奶蛙', pond_reeds:'芦苇丛', pond_bridge:'木桥',
@@ -4971,13 +4991,50 @@ const I18N = {
     surge_hit:'Starburst! A special tile is born', surge_note:'Starburst: every 6 moves a random tile upgrades into a special tile',
     share_win:'Level Clear ·', share_try:'Challenge ·',
     start:'Start Game', pick_level:'Levels',
-    daily:'📅 Daily', daily_done:'Done today ✓', daily_result:'Daily Challenge',
-    endless:'♾️ Endless', endless_name:'Endless · Round {n}', round_next:'Next Round',
-    stats:'📊 Stats', stats_title:'Statistics',
+    daily:'📅 Daily', daily_short:'Daily', daily_done:'Done today ✓', daily_result:'Daily Challenge',
+    endless:'♾️ Endless', endless_short:'Endless', endless_name:'Endless · Round {n}', round_next:'Next Round',
+    boss_btn:'Boss', boss_title:'Boss Fight · Lv.{n}', boss_next:'Next Boss',
+    blitz_btn:'60s Blitz', blitz_title:'60s Blitz Mode', blitz_time:'Time', blitz_best_tag:'Best',
+    blitz_win_text:'Time\'s up! Scored {n} pts in 60s!', blitz_again:'Play Again', st_blitz:'60s Blitz',
+    codex_short:'Guide', codex_title:'Mechanics Guide', codex_all:'All', codex_hazard:'Hazard', codex_buff:'Bonus',
+    codex_tag_hazard:'Hazard', codex_tag_buff:'Bonus',
+    boss_atk_in:'Atk in {n}m', boss_skill_freeze:'Boss casts Frost! Tiles frozen',
+    boss_skill_ink:'Boss splashes Ink! Tiles stained', boss_skill_rock:'Boss drops Rocks on the board!',
+    boss_win_text:'Defeated {name}! ({n} moves left)', boss_lose_text:'{name} had {hp} HP left — try again!',
+    boss_1:'Giant Egg', boss_2:'Boss Frog', boss_3:'Abyss King',
+    combo_rr:'DOUBLE RAINBOW · BOARD WIPE!', combo_rs:'RAINBOW + STRIPE · COLOR SWEEP!', combo_rb:'RAINBOW + BOMB · MEGA BLAST!',
+    combo_bb:'DOUBLE BOMB · 5×5 BLAST!', combo_sb:'STRIPE + BOMB · GIANT CROSS!', combo_ss:'DOUBLE STRIPE · CROSS CLEAR!',
+    stats:'📊 Stats', stats_short:'Stats', stats_title:'Statistics',
+    pond:'🐸 Pond', pond_short:'Pond', pond_title:'Frog Pond',
+    pond_night:'🌙 Night', pond_day:'☀️ Day',
+    wp_short:'Art',
+    ach_short:'Badges', ach_title:'Achievements', ach_unlocked_tag:'ACHIEVEMENT', ach_progress:'Unlocked {n} / {m}',
+    ach_first_win:'First Step', ach_first_win_d:'Clear Level 1',
+    ach_star_30:'Star Hunter', ach_star_30_d:'Collect 30 total stars',
+    ach_star_100:'Star Collector', ach_star_100_d:'Collect 100 total stars',
+    ach_combo_5:'Chain Master', ach_combo_5_d:'Reach a 5× combo in one move',
+    ach_special_combo:'Power Fusion', ach_special_combo_d:'Trigger a special tile combo swap',
+    ach_no_booster:'Pure Skill', ach_no_booster_d:'3-star a level without boosters',
+    ach_daily_3:'Daily Regular', ach_daily_3_d:'Complete 3 Daily Challenges',
+    ach_endless_5:'Endless Runner', ach_endless_5_d:'Reach Round 5 in Endless Mode',
+    ach_boss_slayer:'Boss Slayer', ach_boss_slayer_d:'Defeat a Naiwa Boss',
+    ach_boss_master:'Egg Tamer', ach_boss_master_d:'Defeat the Stage 3 Boss',
+    ach_pac_clear:'Pac Champion', ach_pac_clear_d:'Clear the Pac-Blob mini-game',
+    ach_custom_play:'Level Maker', ach_custom_play_d:'Play or share a custom level',
+    creator_short:'Maker', creator_title:'Level Maker',
+    cr_name:'Level Name', cr_default_name:'My Challenge', cr_shape:'Board Shape', cr_theme:'Theme',
+    cr_moves:'Moves', cr_diff:'Difficulty', cr_mechs:'Mechanics (max 2)',
+    cr_play:'Play Now', cr_share:'Copy Challenge Link', cr_import_lbl:'Import Code / Link', cr_go:'Play',
+    cr_copied:'Challenge link copied!', cr_copy_fallback:'Code generated — copy it to share',
+    cr_bad_code:'Invalid challenge code', cr_max2:'Up to 2 mechanics allowed',
+    cr_loaded:'Loaded challenge: {name}',
+    cr_sh_full:'7×7 Full', cr_sh_diamond:'Diamond', cr_sh_circle:'Circle', cr_sh_cut:'Cut Corner', cr_sh_cross:'Cross', cr_sh_big:'8×8 Big',
+    cr_df_easy:'Chill', cr_df_mid:'Normal', cr_df_hard:'Chaos',
+    custom_result:'Custom: {name}',
     st_stars:'Total Stars', st_cleared:'Cleared',
     st_daily:'Daily Streak', st_days:'{n} days', st_streak:'streak {n}',
     st_endless:'Endless Best', st_rounds:'Round {n}', st_best:'Best', st_none:'Not played',
-    pond:'🐸 Pond', pond_title:'Frog Pond', pond_intro:'Every star you earn brings a new friend to the pond.', pond_collection:'Pond Field Guide', pond_unlocked:'Discovered {n} / {m}',
+    pond_intro:'Every star you earn brings a new friend to the pond.', pond_collection:'Pond Field Guide', pond_unlocked:'Discovered {n} / {m}',
     pond_sum:'Collected <b>{n}</b> / {m} ★', pond_next:'Next: {name} ({n}★ to go)', pond_all:'The pond is full — thank you 🐸💛',
     pond_locked:'{n} more stars to unlock',
     pond_lily:'Lily Pad', pond_frogA:'Little Frog', pond_reeds:'Reeds', pond_bridge:'Wooden Bridge',
@@ -5334,6 +5391,8 @@ let level = 1, moves = 25, score = 0;
 let gameMode = 'normal';
 let levelOverride = null;
 let endlessRound = 0, endlessScore = 0;   /* 无尽模式：当前轮次 / 本轮已累计总分 */
+let usedBoosterThisRun = false;           /* 成就判定：本局是否使用过任何道具 */
+let customTitle = '';                     /* 自定义关卡名称 */
 let reviveUsed = false;    /* 本局是否已用过复活，restart 时重置 */
 let goals = [];            // [{type, need, got}]
 let board = [];            // board[r][c] = {type, el} | null
@@ -5365,7 +5424,7 @@ const boardEl = document.getElementById('board');
    localStorage 不可用时（隐私模式等）读写全部降级为内存进度，不影响游玩。
    unlocked 的含义是「已解锁到第几关」，也就是开始页显示的「当前进度」。 */
 const SAVE_KEY = 'naiwa-xxl-progress-v1';
-const save = { unlocked:1, stars:{}, best:{}, endless:{ round:0, score:0 } };
+const save = { unlocked:1, stars:{}, best:{}, endless:{ round:0, score:0 }, bossBest:0, blitzBest:0 };
 
 function loadSave(){
   try{
@@ -5392,6 +5451,8 @@ function loadSave(){
       const r = parseInt(o.endless.round, 10); if(r > 0) save.endless.round = r;
       const s = parseInt(o.endless.score, 10); if(s > 0) save.endless.score = s;
     }
+    const bb = parseInt(o.bossBest, 10); if(bb > 0) save.bossBest = bb;
+    const bl = parseInt(o.blitzBest, 10); if(bl > 0) save.blitzBest = bl;
   }catch(e){}
 }
 function persist(){
@@ -5429,14 +5490,223 @@ function forEachActive(fn){
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(isActive(r,c)) fn(r,c);
 }
 
-/* ---------- 分数 ----------
+/* ---------- 分数（平滑滚字 + 弹性缩放） ----------
    每消除一格 10 分，连锁第 n 段 ×n 倍率；道具消除传 combo=0，只算基础分。 */
+let shownScore = 0, scoreRaf = 0;
+function resetScoreDisplay(val){
+  if(scoreRaf){ cancelAnimationFrame(scoreRaf); scoreRaf = 0; }
+  shownScore = val || 0;
+  const el = document.getElementById('score-num');
+  if(el) el.textContent = shownScore;
+}
 function addScore(n){
   score += n;
   const el = document.getElementById('score-num');
   if(!el) return;
-  el.textContent = score;
-  if(settings.anim){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  if(!settings.anim){
+    shownScore = score;
+    el.textContent = score;
+    return;
+  }
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  if(scoreRaf) cancelAnimationFrame(scoreRaf);
+  const startVal = shownScore, endVal = score, t0 = performance.now(), dur = 260;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    shownScore = Math.round(startVal + (endVal - startVal) * e);
+    el.textContent = shownScore;
+    if(p < 1) scoreRaf = requestAnimationFrame(step);
+    else { shownScore = endVal; scoreRaf = 0; }
+  };
+  scoreRaf = requestAnimationFrame(step);
+}
+
+/* ---------- 独立按需 FX Canvas（激光炮 / 闪电链 / 抛物线飞弹 / 星尘） ----------
+   只在有特效播放时启动 rAF，播完自动停帧（零空闲耗电），完全不碰 DOM 棋子定位。 */
+const FXCanvas = (function(){
+  let cv, ctx, w = 0, h = 0, dpr = 1, raf = 0, lastT = 0;
+  const orbs = [], beams = [], arcs = [], sparks = [];
+  function ensure(){
+    if(!cv){ cv = document.getElementById('fx-cv'); if(!cv) return false; ctx = cv.getContext('2d'); }
+    const nw = window.innerWidth, nh = window.innerHeight, nd = Math.min(window.devicePixelRatio || 1, 2);
+    if(nw !== w || nh !== h || nd !== dpr){
+      w = nw; h = nh; dpr = nd;
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    return true;
+  }
+  function kick(){
+    if(!raf && ensure()){ lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+  function loop(now){
+    const dt = Math.min(0.05, Math.max(0.008, (now - lastT) / 1000));
+    lastT = now;
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. 激光束
+    for(let i = beams.length - 1; i >= 0; i--){
+      const b = beams[i]; b.t += dt;
+      const p = b.t / b.dur;
+      if(p >= 1){ beams.splice(i, 1); continue; }
+      const alpha = p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8;
+      const width = b.w * (1 - p * 0.45);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = Math.max(0, alpha * 0.42);
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = width * 2.1;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.globalAlpha = Math.max(0, alpha * 0.95);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(2, width * 0.55);
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. 彩球闪电链
+    for(let i = arcs.length - 1; i >= 0; i--){
+      const a = arcs[i]; a.t += dt; a.frame++;
+      const p = a.t / a.dur;
+      if(p >= 1){ arcs.splice(i, 1); continue; }
+      const alpha = 1 - p * p;
+      if(a.frame % 2 === 1 || !a.pts){
+        a.pts = [];
+        const segs = 6;
+        for(let s = 0; s <= segs; s++){
+          const f = s / segs;
+          let px = a.x1 + (a.x2 - a.x1) * f, py = a.y1 + (a.y2 - a.y1) * f;
+          if(s > 0 && s < segs){
+            const j = (Math.random() - 0.5) * 24;
+            px += -a.ny * j; py += a.nx * j;
+          }
+          a.pts.push([px, py]);
+        }
+      }
+      ctx.save();
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.globalAlpha = alpha * 0.55; ctx.strokeStyle = a.color; ctx.lineWidth = 7;
+      ctx.beginPath(); a.pts.forEach((pt, idx) => idx ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.stroke();
+      ctx.globalAlpha = alpha; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); a.pts.forEach((pt, idx) => idx ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. 抛物线飞弹（目标收集 / Boss 能量弹）
+    for(let i = orbs.length - 1; i >= 0; i--){
+      const o = orbs[i]; o.t += dt;
+      const p = Math.min(1, o.t / o.dur);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const inv = 1 - e;
+      const x = inv * inv * o.x1 + 2 * inv * e * o.cx + e * e * o.x2;
+      const y = inv * inv * o.y1 + 2 * inv * e * o.cy + e * e * o.y2;
+      o.trail.push([x, y]);
+      if(o.trail.length > 7) o.trail.shift();
+      ctx.save();
+      for(let k = 0; k < o.trail.length; k++){
+        const tf = (k + 1) / o.trail.length;
+        ctx.globalAlpha = tf * 0.48;
+        ctx.fillStyle = o.color;
+        ctx.beginPath(); ctx.arc(o.trail[k][0], o.trail[k][1], o.r * tf * 0.95, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(x, y, o.r * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      if(p >= 1){
+        const cb = o.onArrive;
+        orbs.splice(i, 1);
+        burst(o.x2, o.y2, o.color, 7);
+        if(cb) try{ cb(); }catch(err){}
+      }
+    }
+
+    // 4. 发光星尘火花
+    for(let i = sparks.length - 1; i >= 0; i--){
+      const sp = sparks[i]; sp.t += dt;
+      const p = sp.t / sp.dur;
+      if(p >= 1){ sparks.splice(i, 1); continue; }
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 320 * dt;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r * (1 - p * 0.55), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    if(orbs.length || beams.length || arcs.length || sparks.length){
+      raf = requestAnimationFrame(loop);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+      raf = 0;
+    }
+  }
+  function burst(x, y, color, count){
+    if(!settings.anim) return;
+    const n = Math.min(20, count || 10);
+    for(let i = 0; i < n && sparks.length < 180; i++){
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 70 + Math.random() * 190;
+      sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 50, r: 2.2 + Math.random() * 2.8, color: i % 3 === 0 ? '#ffffff' : color, t: 0, dur: 0.36 + Math.random() * 0.22 });
+    }
+    kick();
+  }
+  return {
+    fly(x1, y1, x2, y2, color, onArrive){
+      if(!settings.anim){ if(onArrive) onArrive(); return; }
+      const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * 90;
+      const my = Math.min(y1, y2) - 45 - Math.random() * 45;
+      orbs.push({ x1, y1, x2, y2, cx: mx, cy: my, color: color || '#ffd54d', r: 7.5, t: 0, dur: 0.42 + Math.random() * 0.08, trail: [], onArrive });
+      kick();
+    },
+    beam(x1, y1, x2, y2, color, width){
+      if(!settings.anim) return;
+      beams.push({ x1, y1, x2, y2, color: color || '#7ec3f5', w: width || 12, t: 0, dur: 0.36 });
+      burst((x1 + x2) / 2, (y1 + y2) / 2, color || '#ffffff', 12);
+      kick();
+    },
+    lightning(x1, y1, x2, y2, color){
+      if(!settings.anim) return;
+      const dx = x2 - x1, dy = y2 - y1, len = Math.max(1, Math.hypot(dx, dy));
+      arcs.push({ x1, y1, x2, y2, nx: dx / len, ny: dy / len, color: color || '#ffd54d', t: 0, dur: 0.36, frame: 0, pts: null });
+      kick();
+    },
+    burst,
+  };
+})();
+function tileCenterScreen(r, c){
+  const br = boardEl.getBoundingClientRect();
+  const p = pos(r, c);
+  return { x: br.left + p.x + cell / 2, y: br.top + p.y + cell / 2 };
+}
+function fxStripeBeam(r, c, dir, color, scale){
+  if(!settings.anim || !boardEl) return;
+  const br = boardEl.getBoundingClientRect();
+  const pt = tileCenterScreen(r, c);
+  const w = Math.max(10, cell * 0.34) * (scale || 1);
+  if(dir === 'row') FXCanvas.beam(br.left + 4, pt.y, br.right - 4, pt.y, color, w);
+  else FXCanvas.beam(pt.x, br.top + 4, pt.x, br.bottom - 4, color, w);
+}
+function fxRainbowLightning(r, c, cells){
+  if(!settings.anim || !cells || !cells.length) return;
+  const from = tileCenterScreen(r, c);
+  const palette = ['#ff5c9e','#ffd54d','#5ce1e6','#7ed957','#c98ff5'];
+  const step = Math.max(1, Math.floor(cells.length / 18));
+  for(let i = 0; i < cells.length; i += step){
+    const p = cells[i];
+    if(p.r === r && p.c === c) continue;
+    const to = tileCenterScreen(p.r, p.c);
+    FXCanvas.lightning(from.x, from.y, to.x, to.y, palette[i % palette.length]);
+  }
+}
+function setBoardFever(combo){
+  const bw = document.getElementById('board-wrap');
+  if(!bw) return;
+  bw.classList.remove('fever-1','fever-2','fever-3');
+  if(!settings.anim || !combo || combo < 3) return;
+  bw.classList.add(combo >= 5 ? 'fever-3' : combo === 4 ? 'fever-2' : 'fever-1');
 }
 
 /* ---------- 消除粒子 ----------
@@ -5962,17 +6232,26 @@ function expandSpecials(hit, tier){
       if(!t || !t.effect || t.__fired) return;
       t.__fired = true;
       triggered++;
-      /* 炸弹起爆：3×3 波及 + 独立爆破特效（冲击波环 + 白闪核心 + 双色碎片） */
+      /* 炸弹起爆：3×3 波及 + 独立爆破特效；条纹/彩球补激光炮与闪电链 */
+      const tColor = (TYPES[t.type] || {}).color || '#ffffff';
       if(t.effect === 'bomb'){
-        const def = TYPES[t.type] || {};
-        fxBombBlast(r, c, def.color || '#ffffff');
+        fxBombBlast(r, c, tColor);
+        FXCanvas.burst(tileCenterScreen(r, c).x, tileCenterScreen(r, c).y, tColor, 16);
         shakeBoard(3); screenFlash(); buzz([20,40,20]); SFX.crack();
+      } else if(t.effect === 'row'){
+        fxStripeBeam(r, c, 'row', tColor, 1);
+      } else if(t.effect === 'col'){
+        fxStripeBeam(r, c, 'col', tColor, 1);
+      } else if(t.effect === 'cross'){
+        fxStripeBeam(r, c, 'row', tColor, 1.15);
+        fxStripeBeam(r, c, 'col', tColor, 1.15);
       }
       const cells = t.effect === 'row' ? lineCells(r, c, 'row')
                   : t.effect === 'col' ? lineCells(r, c, 'col')
                   : t.effect === 'cross' ? lineCells(r, c, 'row').concat(lineCells(r, c, 'col'))
                   : t.effect === 'bomb' ? bombCells(r, c)
                   : rainbowCells(t.type);
+      if(t.effect === 'rainbow') fxRainbowLightning(r, c, cells);
       cells.forEach(function(p){
         const j = p.r*COLS + p.c;
         if(!hit.has(j)){ add.push(j); if(!tier.has(j)) tier.set(j, 0); }
@@ -6108,6 +6387,97 @@ function spawnFx(el){
   setTimeout(kill, 700);
 }
 
+/* 特殊棋子两两互换联动（王炸组合）：
+   - 双彩球：全屏清空
+   - 彩球 + 条纹/炸弹：全场该色棋子先变身条纹/炸弹，再连锁爆破
+   - 双炸弹：5×5 超大爆破
+   - 条纹 + 炸弹：3 行 × 3 列巨型十字清屏
+   - 双条纹：整行 + 整列十字清屏 */
+async function specialComboSwap(a, b){
+  busy = true;
+  const pa = board[a.r][a.c], pb = board[b.r][b.c];
+  if(!pa || !pb){ busy = false; return; }
+  const ea = pa.effect, eb = pb.effect;
+  const hit = new Set(), tier = new Map();
+  const isStripe = e => e === 'row' || e === 'col' || e === 'cross';
+  const addCell = (r, c) => {
+    if(r >= 0 && r < ROWS && c >= 0 && c < COLS && isActive(r, c)){
+      const j = r * COLS + c;
+      hit.add(j);
+      tier.set(j, 2);
+    }
+  };
+  unlockAch('special_combo');
+  hit.add(a.r * COLS + a.c);
+  hit.add(b.r * COLS + b.c);
+
+  if(ea === 'rainbow' && eb === 'rainbow'){
+    pa.__fired = pb.__fired = true;
+    const allCells = [];
+    forEachActive((r, c) => { addCell(r, c); allCells.push({ r, c }); });
+    fxRainbowLightning(b.r, b.c, allCells);
+    toast(T('combo_rr'));
+    SFX.vortex(); shakeBoard(3); screenFlash();
+  } else if(ea === 'rainbow' || eb === 'rainbow'){
+    const rb = ea === 'rainbow' ? pa : pb;
+    const other = rb === pa ? pb : pa;
+    const eff = other.effect;
+    rb.__fired = true;
+    const targets = rainbowCells(other.type);
+    fxRainbowLightning(rb.r, rb.c, targets);
+    toast(T(eff === 'bomb' ? 'combo_rb' : 'combo_rs'));
+    SFX.vortex(); screenFlash();
+    targets.forEach((p, idx) => {
+      const t = board[p.r] && board[p.r][p.c];
+      if(!t || t === rb || t.rock) return;
+      t.effect = eff === 'bomb' ? 'bomb' : eff === 'cross' ? 'cross' : (idx % 2 ? 'row' : 'col');
+      applyEffectFace(t);
+      if(settings.anim) spawnFx(t.el);
+      hit.add(p.r * COLS + p.c);
+      tier.set(p.r * COLS + p.c, 2);
+    });
+    if(settings.anim) await sleep(260);
+    shakeBoard(3);
+  } else if(ea === 'bomb' && eb === 'bomb'){
+    pa.__fired = pb.__fired = true;
+    for(let dr = -2; dr <= 2; dr++) for(let dc = -2; dc <= 2; dc++) addCell(b.r + dr, b.c + dc);
+    const colA = (TYPES[pa.type] || {}).color || '#ffd24d';
+    const colB = (TYPES[pb.type] || {}).color || '#ff7b54';
+    fxBombBlast(a.r, a.c, colA); fxBombBlast(b.r, b.c, colB);
+    const bc = tileCenterScreen(b.r, b.c);
+    FXCanvas.burst(bc.x, bc.y, '#ffd24d', 20);
+    toast(T('combo_bb'));
+    SFX.crack(); SFX.quad(); shakeBoard(3); screenFlash();
+  } else if((isStripe(ea) && eb === 'bomb') || (ea === 'bomb' && isStripe(eb))){
+    pa.__fired = pb.__fired = true;
+    for(let d = -1; d <= 1; d++){
+      if(b.r + d >= 0 && b.r + d < ROWS) lineCells(b.r + d, b.c, 'row').forEach(p => addCell(p.r, p.c));
+      if(b.c + d >= 0 && b.c + d < COLS) lineCells(b.r, b.c + d, 'col').forEach(p => addCell(p.r, p.c));
+    }
+    const bCol = (TYPES[pb.type] || {}).color || '#ffd24d';
+    fxBombBlast(b.r, b.c, bCol);
+    fxStripeBeam(b.r, b.c, 'row', bCol, 2.5);
+    fxStripeBeam(b.r, b.c, 'col', bCol, 2.5);
+    toast(T('combo_sb'));
+    SFX.quad(); SFX.crack(); shakeBoard(3); screenFlash();
+  } else {
+    pa.__fired = pb.__fired = true;
+    lineCells(b.r, b.c, 'row').forEach(p => addCell(p.r, p.c));
+    lineCells(b.r, b.c, 'col').forEach(p => addCell(p.r, p.c));
+    const sCol = (TYPES[pb.type] || {}).color || '#7ec3f5';
+    fxStripeBeam(b.r, b.c, 'row', sCol, 1.5);
+    fxStripeBeam(b.r, b.c, 'col', sCol, 1.5);
+    toast(T('combo_ss'));
+    SFX.quad(); shakeBoard(2); screenFlash();
+  }
+  expandSpecials(hit, tier);
+  buzz([18, 28, 18]);
+  await clearSet(hit, 2, null);
+  await dropAndFill(1);
+  busy = false;
+  await resolveBoard();
+}
+
 /* 彩球交换：不检查匹配，直接触发全场同色消除。双彩球 = 全场清。
    调用前 swapTiles 已把两枚换位（board 数据已交换），所以在这里重新辨认
    哪边是彩球。清完接着 dropAndFill + resolveBoard，接住掉落凑出的新匹配。 */
@@ -6119,10 +6489,14 @@ async function rainbowSwap(a, b){
   const selfPos = (self === pa) ? a : b;
   const hit = new Set(), tier = new Map();
   if(other && other.effect === 'rainbow'){
-    forEachActive(function(r, c){ hit.add(r*COLS + c); });   /* 双彩球：全场清 */
+    const allCells = [];
+    forEachActive(function(r, c){ hit.add(r*COLS + c); allCells.push({ r, c }); });   /* 双彩球：全场清 */
+    fxRainbowLightning(selfPos.r, selfPos.c, allCells);
   } else {
     hit.add(selfPos.r*COLS + selfPos.c);                     /* 彩球本身 */
-    rainbowCells(other.type).forEach(function(p){ hit.add(p.r*COLS + p.c); });
+    const rbTargets = rainbowCells(other.type);
+    rbTargets.forEach(function(p){ hit.add(p.r*COLS + p.c); });
+    fxRainbowLightning(selfPos.r, selfPos.c, rbTargets);
   }
   expandSpecials(hit, tier);   /* 波及到的炸弹 / 条纹要跟着连锁引爆 */
   SFX.vortex();
@@ -6339,6 +6713,20 @@ function newBoard(){
     board[r][c] = makeTile(r, c, type);
   });
   if(!findMove()) shuffleBoard(false);
+  /* 开局波浪入场：只动内层 .face（不碰 .tile inline translate），按对角线错峰轻盈落盘 */
+  if(settings.anim){
+    forEachActive(function(r, c){
+      const t = board[r][c];
+      const f = t && t.el && t.el.firstChild;
+      if(f && f.animate){
+        f.animate([
+          { opacity:0, transform:'scale(.32)' },
+          { opacity:1, transform:'scale(1.08)', offset:.72 },
+          { opacity:1, transform:'scale(1)' }
+        ], { duration:260, delay:(r + c) * 16, easing:'cubic-bezier(.22,1.15,.36,1)', fill:'backwards' });
+      }
+    });
+  }
 }
 
 /* ---------- 目标 / 顶部栏 ---------- */
@@ -6354,17 +6742,40 @@ function initGoals(){
 }
 
 function renderHud(){
-  $('#moves-num').textContent = moves;
-  $('#score-num').textContent = score;
+  const ml = $('#moves-label'), mn = $('#moves-num'), mp = $('#moves-panel');
+  if(gameMode === 'blitz'){
+    if(ml) ml.textContent = T('blitz_time');
+    if(mn) mn.textContent = Math.max(0, blitzLeft) + 's';
+    if(mp) mp.classList.toggle('low-moves', blitzLeft > 0 && blitzLeft <= 10);
+  } else {
+    if(ml) ml.textContent = T('moves');
+    if(mn) mn.textContent = moves;
+    if(mp) mp.classList.toggle('low-moves', moves > 0 && moves <= 5);
+  }
+  if(!scoreRaf){ shownScore = score; $('#score-num').textContent = score; }
   const g = $('#goals'); g.innerHTML = '';
-  goals.forEach(gl=>{
-    const left = Math.max(0, gl.need - gl.got);
-    const d = document.createElement('div');
-    d.className = 'goal-item' + (left===0 ? ' done' : '');
-    d.innerHTML = '<span class="g-icon"><img src="' + TYPES[gl.type].img + '" alt="" draggable="false"></span>'
-                + '<span class="g-num">' + (left===0 ? '✓' : left) + '</span>';
-    g.appendChild(d);
-  });
+  const gp = $('#goal-panel');
+  if(gameMode === 'boss'){
+    if(gp) gp.style.display = 'none';
+    renderBossBar();
+  } else if(gameMode === 'blitz'){
+    if(gp) gp.style.display = '';
+    const bb = $('#boss-bar'); if(bb) bb.classList.add('hide');
+    g.innerHTML = '<div class="goal-item"><span class="g-num" style="font-size:13px;padding:0 4px;">'
+      + T('blitz_best_tag') + ' ' + Math.max(save.blitzBest || 0, score) + '</span></div>';
+  } else {
+    if(gp) gp.style.display = '';
+    const bb = $('#boss-bar'); if(bb) bb.classList.add('hide');
+    goals.forEach((gl, idx)=>{
+      const left = Math.max(0, gl.need - gl.got);
+      const d = document.createElement('div');
+      d.className = 'goal-item' + (left===0 ? ' done' : '');
+      d.dataset.gidx = idx;
+      d.innerHTML = '<span class="g-icon"><img src="' + TYPES[gl.type].img + '" alt="" draggable="false"></span>'
+                  + '<span class="g-num">' + (left===0 ? '✓' : left) + '</span>';
+      g.appendChild(d);
+    });
+  }
   document.querySelectorAll('.booster').forEach(b=>{
     const k = b.dataset.b;
     b.querySelector('.count').textContent = boosters[k];
@@ -6372,6 +6783,8 @@ function renderHud(){
     if(k === 'swap'){
       const def = currentLevelDef() || {};
       b.style.display = (boosters.swap > 0 || (def.swaps || 0) > 0) ? '' : 'none';
+    } else if(k === 'moves'){
+      b.style.display = gameMode === 'blitz' ? 'none' : '';
     }
   });
   renderMechBar();
@@ -6800,6 +7213,16 @@ async function clearSet(hit, combo, info){
   tiers.cls.forEach(tc=>{ base += 20 * TIER_MUL[tc]; });
   const gained = Math.round(base * Math.max(1, combo));
   addScore(gained);
+  setBoardFever(combo);
+  if(combo >= 5) unlockAch('combo_5');
+  if(gameMode === 'blitz' && (combo >= 2 || topTier >= 1)){
+    addBlitzTime(combo >= 3 || topTier === 2 ? 2 : 1);
+  }
+  if(gameMode === 'boss' && bossHp > 0){
+    const clearCnt = Math.max(1, tiers.cls.size);
+    const dmg = Math.round(clearCnt * 14 * Math.max(1, combo) * (topTier === 2 ? 1.8 : topTier === 1 ? 1.35 : 1));
+    damageBoss(dmg, topTier >= 1 || combo >= 3);
+  }
   SFX.clear(combo, topTier);
   if(combo>1) showCombo(combo);
   showScore(hit, gained, topTier);
@@ -6812,13 +7235,37 @@ async function clearSet(hit, combo, info){
   buzz(topTier===2 ? [14,26,14] : topTier===1 ? 26 : (combo > 1 ? 22 : 12));
   if(topTier === 2 || (topTier === 1 && combo >= 3)) screenFlash();
   boardRipple(topTier);
-  // 收集目标（生成格没消掉，不计收集进度）
+  // 收集目标（生成格没消掉，不计收集进度）+ 抛物线飞弹动效（目标收集 / Boss 能量弹）
+  let flySent = 0;
+  const bossImgEl = gameMode === 'boss' ? document.getElementById('boss-img') : null;
+  const bossRect = bossImgEl ? bossImgEl.getBoundingClientRect() : null;
   hit.forEach(i=>{
     if(spawnIdx.has(i)) return;
     const r=(i/COLS)|0, c=i%COLS, t=board[r][c];
     if(!t) return;
-    const gl = goals.find(g=>g.type===t.type);
-    if(gl && gl.got<gl.need) gl.got++;
+    const tCol = (TYPES[t.type] || {}).color || '#ffd54d';
+    if(gameMode === 'boss' && bossRect && settings.anim && flySent < 6){
+      flySent++;
+      const src = tileCenterScreen(r, c);
+      FXCanvas.fly(src.x, src.y, bossRect.left + bossRect.width/2, bossRect.top + bossRect.height/2, tCol);
+    }
+    const gi = goals.findIndex(g=>g.type===t.type);
+    const gl = gi >= 0 ? goals[gi] : null;
+    if(gl && gl.got<gl.need){
+      gl.got++;
+      if(gameMode !== 'boss' && gameMode !== 'blitz' && settings.anim && flySent < 8){
+        flySent++;
+        const src = tileCenterScreen(r, c);
+        const goalNode = document.querySelector('#goals .goal-item[data-gidx="' + gi + '"]');
+        if(goalNode){
+          const gr = goalNode.getBoundingClientRect();
+          FXCanvas.fly(src.x, src.y, gr.left + gr.width/2, gr.top + gr.height/2, tCol, () => {
+            const curNode = document.querySelector('#goals .goal-item[data-gidx="' + gi + '"]');
+            if(curNode){ curNode.classList.remove('hit-pop'); void curNode.offsetWidth; curNode.classList.add('hit-pop'); }
+          });
+        }
+      }
+    }
   });
   renderHud();
   const cleared = [];                 /* 记下被消掉的棋子，特效要用（后面 board 就清空了） */
@@ -7009,6 +7456,14 @@ function tickCurse(){
   /* 霜冻 / 花苞的限时倒计时同理：每步递减，到期各自结算 */
   tickFrosts();
   tickSeeds();
+  if(gameMode === 'boss' && bossHp > 0){
+    if(--bossAtkLeft <= 0){
+      const bd = currentBossDef();
+      bossAtkLeft = bd.atkEvery;
+      bossAtkPending = true;
+    }
+    renderBossBar();
+  }
   renderMechBar();
 }
 function applyCurse(){
@@ -8134,6 +8589,7 @@ async function resolveBoard(){
       if(prismPending){ prismPending = false; applyPrism(); acted = true; }
       if(seedPending){ seedPending = false; applySeed(); acted = true; }
       if(surgePending){ surgePending = false; applySurge(); acted = true; }
+      if(bossAtkPending){ bossAtkPending = false; if(gameMode === 'boss' && bossHp > 0){ bossCounterAttack(); acted = true; } }
       if(acted && findMatchInfo().hit.size) continue;
       break;
     }
@@ -8196,6 +8652,7 @@ async function resolveBoard(){
     await dropAndFill(combo);
   }
   busy = false;
+  setBoardFever(0);
   if(!findMove()){ toast(T('auto_shuffle')); shuffleBoard(true); }
   scheduleHint();
   checkEnd();
@@ -8288,7 +8745,20 @@ async function trySwap(a, b){
     SFX.invalid(); buzz(30); toast(T('tile_locked'));
     return;
   }
-  /* 彩球交换：不凑匹配直接引爆全场同色（双彩球全清）。先换位再交给 rainbowSwap ——
+  /* 双特殊棋子互换联动（条纹/炸弹/彩球任意两两组合，直接引爆王炸效果） */
+  if(ta && ta.effect && tb && tb.effect){
+    busy = true;
+    SFX.swap();
+    swapTiles(a, b);
+    revealBlind(a); revealBlind(b);
+    await sleep(230);
+    if(gameMode !== 'blitz') moves--;
+    renderHud(); buzz(12); tickCurse();
+    busy = false;
+    await specialComboSwap(a, b);
+    return;
+  }
+  /* 单彩球 + 普通棋子交换：不凑匹配直接引爆全场同色。先换位再交给 rainbowSwap ——
      它会在换位后的棋盘上重新辨认彩球在哪一边。 */
   if((ta && ta.effect === 'rainbow') || (tb && tb.effect === 'rainbow')){
     busy = true;
@@ -8296,7 +8766,8 @@ async function trySwap(a, b){
     swapTiles(a, b);
     revealBlind(a); revealBlind(b);   /* 迷雾：交换即揭雾（探雾花步数，信息也算收益） */
     await sleep(230);
-    moves--; renderHud(); buzz(10); tickCurse();
+    if(gameMode !== 'blitz') moves--;
+    renderHud(); buzz(10); tickCurse();
     busy = false;
     await rainbowSwap(a, b);
     return;
@@ -8310,7 +8781,8 @@ async function trySwap(a, b){
     swapTiles(a, b);              // 换回
     SFX.invalid(); buzz(30);
     toast(T('no_match'));
-    moves--; renderHud(); tickCurse();   // 无效交换同样消耗一步
+    if(gameMode !== 'blitz') moves--;
+    renderHud(); tickCurse();   // 无效交换同样消耗一步
     await sleep(230);
     busy = false;
     scheduleHint();
@@ -8318,7 +8790,8 @@ async function trySwap(a, b){
   } else {
     const defM = currentLevelDef();
     if(defM && defM.mirror) mirrorSwap(a, b);
-    moves--; renderHud(); buzz(10); tickCurse();
+    if(gameMode !== 'blitz') moves--;
+    renderHud(); buzz(10); tickCurse();
     busy = false;
     await resolveBoard();
   }
@@ -8345,7 +8818,7 @@ async function onTapSelect(r, c){
     deselect(); swapSel = null;
     boosterMode = null;
     document.querySelectorAll('.booster').forEach(x=>x.classList.remove('armed'));
-    boosters.swap--; renderHud();
+    boosters.swap--; usedBoosterThisRun = true; renderHud();
     SFX.booster(); buzz(18);
     swapTiles(sa, cur);
     busy = true;
@@ -8494,8 +8967,8 @@ document.querySelectorAll('.booster').forEach(b=>{
     if(busy || gameOver) return;
     const k = b.dataset.b;
     if(boosters[k]<=0){ toast(T('booster_empty')); return; }
-    if(k==='shuffle'){ boosters[k]--; renderHud(); SFX.booster(); shuffleBoard(true); return; }
-    if(k==='moves'){ boosters[k]--; moves+=5; renderHud(); SFX.booster(); toast(T('plus_moves')); return; }
+    if(k==='shuffle'){ boosters[k]--; usedBoosterThisRun = true; renderHud(); SFX.booster(); shuffleBoard(true); return; }
+    if(k==='moves'){ boosters[k]--; usedBoosterThisRun = true; moves+=5; renderHud(); SFX.booster(); toast(T('plus_moves')); return; }
     SFX.click();
     // hammer / bomb / swap 进入选择模式
     boosterMode = (boosterMode===k) ? null : k;
@@ -8518,7 +8991,7 @@ async function useBoosterOn(r, c){
   }
   boosterMode = null;
   document.querySelectorAll('.booster').forEach(x=>x.classList.remove('armed'));
-  boosters[k]--; renderHud();
+  boosters[k]--; usedBoosterThisRun = true; renderHud();
   SFX.booster(); buzz(18);
   const hit = new Set();
   if(k==='hammer') hit.add(r*COLS+c);
@@ -8554,7 +9027,8 @@ function shuffleBoard(animate){
 /* ---------- 结束判定 ---------- */
 function checkEnd(){
   if(gameOver) return;
-  const done = goals.every(g=>g.got>=g.need);
+  if(gameMode === 'blitz') return;
+  const done = gameMode === 'boss' ? (bossHp <= 0) : goals.every(g=>g.got>=g.need);
   if(done){
     gameOver = true;
     /* 星级 = 过关时剩余步数占「本关总步数」的比例。
@@ -8585,25 +9059,45 @@ function paintResult(){
   if(!resultState) return;
   const st = resultState;
   $('#result-title').textContent = st.win ? T('victory') : T('failure');
-  /* 关卡行：正常关显示关号；每日/无尽显示专属名 */
+  /* 关卡行：正常关显示关号；每日/无尽/Boss/极速/自定义显示专属名 */
   $('#result-level').textContent =
     st.mode === 'daily' ? T('daily_result') :
     st.mode === 'endless' ? T('endless_name', { n: endlessRound }) :
+    st.mode === 'boss' ? T('boss_title', { n: bossStage }) :
+    st.mode === 'blitz' ? T('blitz_title') :
+    st.mode === 'custom' ? T('custom_result', { name: customTitle || T('cr_default_name') }) :
     T('level_no', { n: st.level });
   $('#result-stars').innerHTML = st.win
     ? [1,2,3].map(i=>`<span class="${i<=st.stars?'':'dim'}">⭐</span>`).join('')
     : '<span class="dim">⭐⭐⭐</span>';
   /* 文案在重绘这一刻才取，不缓存字符串 —— 结算面板开着切语言也能立刻跟着变 */
-  $('#result-text').textContent = st.win ? T('win_text', { n:st.movesLeft }) : T('lose_text');
+  if(st.mode === 'boss'){
+    const bName = T(currentBossDef().nameKey);
+    $('#result-text').textContent = st.win
+      ? T('boss_win_text', { name: bName, n: st.movesLeft })
+      : T('boss_lose_text', { name: bName, hp: Math.max(0, bossHp) });
+  } else if(st.mode === 'blitz'){
+    $('#result-text').textContent = T('blitz_win_text', { n: st.score });
+  } else {
+    $('#result-text').textContent = st.win ? T('win_text', { n:st.movesLeft }) : T('lose_text');
+  }
   $('#result-bonus').textContent = (st.win && st.bonus > 0) ? T('moves_bonus', { n: st.movesLeft, b: st.bonus }) : '';
   $('#result-score').textContent = T('result_score', { n: st.score, s: st.best });
-  /* 第二个按钮：赢了 → 下一关 / 返回首页；输了 → 复活（本局没用过才有），
+  /* 第二个按钮：赢了 → 下一关 / 下一轮 / 下一位 Boss / 再来一局 / 返回首页；输了 → 复活（本局没用过才有），
      复活用掉之后失败结算就只剩「重新开始」 */
   const nx = $('#next-level-btn');
   if(st.win && st.mode === 'endless'){
     nx.style.display = '';
     nx.textContent = T('round_next');
     nx.setAttribute('onclick', 'nextEndlessRound()');
+  } else if(st.win && st.mode === 'boss'){
+    nx.style.display = '';
+    nx.textContent = T('boss_next');
+    nx.setAttribute('onclick', 'nextBossStage()');
+  } else if(st.mode === 'blitz'){
+    nx.style.display = '';
+    nx.textContent = T('blitz_again');
+    nx.setAttribute('onclick', 'closeOverlay(\'result-overlay\'); startBlitz()');
   } else if(st.win){
     nx.style.display = '';
     nx.textContent = T(st.next);
@@ -8659,7 +9153,7 @@ function showResult(win, stars, bonus){
     if(score > prevBest) save.best[level] = score;
   }
   const next = win
-    ? (mode === 'endless' ? 'next_level' : mode === 'daily' ? 'go_home' : (level < LEVELS.length ? 'next_level' : 'go_home'))
+    ? (mode === 'endless' || mode === 'boss' ? 'next_level' : (mode === 'daily' || mode === 'custom') ? 'go_home' : (level < LEVELS.length ? 'next_level' : 'go_home'))
     : 'none';
   /* 记录本次结算状态；第二个按钮由 paintResult() 按胜负与模式决定 */
   resultState = {
@@ -8687,10 +9181,25 @@ function showResult(win, stars, bonus){
     track('daily', win ? 'win' : 'lose', '', { stars: win ? stars : 0, score: score });
     if(win && dailyStarsOf(todayStr()) < stars) dailySave.days[todayStr()] = stars;
     if(win) persistDaily();
+  } else if(mode === 'boss'){
+    track('boss', win ? 'win' : 'lose', 'B' + bossStage, { score: score });
+    if(win){
+      if(bossStage > (save.bossBest || 0)){ save.bossBest = bossStage; persist(); }
+      unlockAch('boss_slayer');
+      if(bossStage >= 3) unlockAch('boss_master');
+    }
+  } else if(mode === 'blitz'){
+    track('blitz', 'end', '', { score: score });
+    if(score > (save.blitzBest || 0)){ save.blitzBest = score; persist(); }
+    resultState.best = Math.max(save.blitzBest || 0, score);
+  } else if(mode === 'custom'){
+    track('custom', win ? 'win' : 'lose', '', { score: score });
+    unlockAch('custom_play');
   } else {
     track('endless', win ? 'win' : 'lose', 'R' + endlessRound, { score: score });
     if(win){
       endlessScore += score;   /* 进下一轮，本轮分数入总账 */
+      if(endlessRound >= 5) unlockAch('endless_5');
     } else {
       /* 挑战结束：记最佳轮数与最高总分 */
       let changed = false;
@@ -8699,14 +9208,35 @@ function showResult(win, stars, bonus){
       if(changed) persist();
     }
   }
+  if(win && stars >= 3 && !usedBoosterThisRun) unlockAch('no_booster');
+  syncRetroAch();
   paintResult();
   showEndFx(win);            /* 先把插图摆好，面板一显示动画就跟着开始 */
   setTimeout(()=>{
     openOverlay('result-overlay');
     if(win && settings.sfx) SFX.end();
     if(win) launchConfetti(stars);      /* 彩带随星级喷发：3 星双爆发 */
+    if(win && settings.anim) playStarSlam(stars);
     buzz(win ? [20,40,20] : [40,60,40]);
   }, 500);
+}
+
+/* 结算星星逐颗砸落演出：升调清脆音效 + Canvas 星尘绽放 */
+function playStarSlam(stars){
+  const nodes = document.querySelectorAll('#result-stars span');
+  if(!nodes.length) return;
+  const tones = [523, 659, 784];
+  nodes.forEach((el, idx) => {
+    if(idx >= stars) return;
+    el.classList.add('star-wait');
+    setTimeout(() => {
+      el.classList.remove('star-wait');
+      el.classList.add('star-slam');
+      if(settings.sfx) webaudioSfx(tones[idx] || 784, 0.18, 'triangle', 0.34, (tones[idx] || 784) * 1.18);
+      const r = el.getBoundingClientRect();
+      if(r.width > 0) FXCanvas.burst(r.left + r.width/2, r.top + r.height/2, '#ffd54d', 12);
+    }, 140 + idx * 240);
+  });
 }
 
 /* 步数用完后的一次复活：本局限一次，棋盘 / 分数 / 目标进度全部保留 */
@@ -8797,11 +9327,14 @@ function startLevelCore(def){
   if(def.seed) note('seed_note');
   if(def.swaps) note('swap_note');
   if(def.surge) note('surge_note');
-  /* 关卡开场横幅：棋盘就位后大字砸入（每日/无尽显示专属文案） */
+  /* 关卡开场横幅：棋盘就位后大字砸入（每日/无尽/Boss/极速/自定义显示专属文案） */
   if(settings.anim){
     levelIntroFX(def.no,
       gameMode==='daily' ? T('daily_result') :
-      gameMode==='endless' ? T('endless_name', { n:endlessRound }) : null);
+      gameMode==='endless' ? T('endless_name', { n:endlessRound }) :
+      gameMode==='boss' ? T('boss_title', { n:bossStage }) :
+      gameMode==='blitz' ? T('blitz_title') :
+      gameMode==='custom' ? (customTitle || T('cr_default_name')) : null);
   }
 }
 
@@ -8973,6 +9506,218 @@ function nextEndlessRound(){
   startLevelCore(levelOverride);
 }
 
+/* ---------- 奶蛙 Boss 挑战模式 ----------
+   棋盘上方常驻 Boss 血条与技能倒计时，消除/连击/王炸对 Boss 造成伤害，
+   Boss 每隔 N 步反击释放寒霜/墨染/石化。打空血条过关，支持逐阶挑战。 */
+const BOSS_DEFS = [
+  { nameKey:'boss_1', img:'naiwa/over/jingdai.webp', hp:900,  moves:24, atkEvery:4, skill:'freeze', bg:'night', themeColor:'#5c78e6', baseLv:1 },
+  { nameKey:'boss_2', img:'naiwa/over/naihao.webp',  hp:1450, moves:26, atkEvery:4, skill:'ink',    bg:'lava',  themeColor:'#e85d3f', baseLv:7 },
+  { nameKey:'boss_3', img:'naiwa/over/toukui.webp',  hp:2100, moves:28, atkEvery:3, skill:'rock',   bg:'abyss', themeColor:'#c93856', baseLv:9 },
+];
+let bossStage = 1, bossHp = 900, bossMaxHp = 900, bossAtkLeft = 4, bossAtkPending = false;
+function currentBossDef(){
+  const idx = (Math.max(1, bossStage) - 1) % BOSS_DEFS.length;
+  const loop = Math.floor((Math.max(1, bossStage) - 1) / BOSS_DEFS.length);
+  const base = BOSS_DEFS[idx];
+  return Object.assign({}, base, { hp: Math.round(base.hp * (1 + loop * 0.45)) });
+}
+function buildBossDef(stage){
+  bossStage = stage;
+  const bd = currentBossDef();
+  const base = LEVELS[bd.baseLv - 1] || LEVELS[0];
+  return {
+    no: stage,
+    rows: 7, cols: 7,
+    moves: bd.moves,
+    needs: [999, 999, 999],
+    types: base.types,
+    bg: bd.bg,
+    themeColor: bd.themeColor,
+    winImg: bd.img,
+  };
+}
+function initBossState(){
+  const bd = currentBossDef();
+  bossMaxHp = bd.hp;
+  bossHp = bd.hp;
+  bossAtkLeft = bd.atkEvery;
+  bossAtkPending = false;
+  renderBossBar();
+}
+function renderBossBar(){
+  const bar = $('#boss-bar');
+  if(!bar) return;
+  if(gameMode !== 'boss'){ bar.classList.add('hide'); return; }
+  bar.classList.remove('hide');
+  const bd = currentBossDef();
+  const im = $('#boss-img'); if(im) im.src = bd.img;
+  const nm = $('#boss-name'); if(nm) nm.textContent = T(bd.nameKey);
+  const st = $('#boss-stage'); if(st) st.textContent = 'Lv.' + bossStage;
+  const atk = $('#boss-atk');
+  if(atk){
+    atk.textContent = T('boss_atk_in', { n: Math.max(1, bossAtkLeft) });
+    atk.classList.toggle('warn', bossAtkLeft <= 1);
+  }
+  const pct = Math.max(0, Math.min(100, bossMaxHp ? (bossHp / bossMaxHp * 100) : 0));
+  const fill = $('#boss-hp-fill'); if(fill) fill.style.width = pct.toFixed(1) + '%';
+  const txt = $('#boss-hp-txt'); if(txt) txt.textContent = Math.max(0, Math.ceil(bossHp)) + ' / ' + bossMaxHp;
+}
+function damageBoss(dmg, crit){
+  if(gameMode !== 'boss' || dmg <= 0) return;
+  bossHp = Math.max(0, bossHp - dmg);
+  renderBossBar();
+  const bar = $('#boss-bar');
+  if(bar && settings.anim){
+    bar.classList.remove('hit');
+    void bar.offsetWidth;
+    bar.classList.add('hit');
+    const pop = document.createElement('div');
+    pop.className = 'boss-dmg-pop' + (crit ? ' crit' : '');
+    pop.textContent = (crit ? '💥 -' : '-') + dmg;
+    bar.appendChild(pop);
+    setTimeout(() => { if(pop.parentNode) pop.parentNode.removeChild(pop); }, 780);
+  }
+}
+function bossCounterAttack(){
+  const bd = currentBossDef();
+  const bar = $('#boss-bar');
+  if(bar && settings.anim){
+    bar.classList.remove('lunge');
+    void bar.offsetWidth;
+    bar.classList.add('lunge');
+  }
+  const cands = [];
+  forEachActive((r, c) => {
+    const t = board[r][c];
+    if(t && !t.rock && !t.caged && !t.frozen && !t.ink && !t.effect) cands.push(t);
+  });
+  const pick = n => {
+    const out = [];
+    for(let i = 0; i < n && cands.length; i++){
+      out.push(cands.splice((Math.random() * cands.length) | 0, 1)[0]);
+    }
+    return out;
+  };
+  if(bd.skill === 'freeze'){
+    pick(2).forEach(t => { t.frozen = true; t.el.classList.add('frozen'); if(settings.anim) burst(t.r, t.c, '#9fd4f5'); });
+    toast(T('boss_skill_freeze'));
+  } else if(bd.skill === 'ink'){
+    pick(2).forEach(t => { t.ink = true; const f = t.el.firstChild; if(f) f.classList.add('ink'); if(settings.anim) burst(t.r, t.c, '#3d465c'); });
+    toast(T('boss_skill_ink'));
+  } else {
+    const chosen = pick(2);
+    if(chosen[0]){ chosen[0].rock = true; chosen[0].el.classList.add('rock'); renderTileFace(chosen[0]); if(settings.anim) burst(chosen[0].r, chosen[0].c, '#a89f91'); }
+    if(chosen[1]){ chosen[1].frozen = true; chosen[1].el.classList.add('frozen'); if(settings.anim) burst(chosen[1].r, chosen[1].c, '#9fd4f5'); }
+    toast(T('boss_skill_rock'));
+  }
+  SFX.invalid(); shakeBoard(2); buzz([25, 35, 25]);
+  renderBossBar();
+}
+function startBoss(stage){
+  initAudio(); SFX.click();
+  gameMode = 'boss';
+  levelOverride = buildBossDef(stage || Math.min(BOSS_DEFS.length, (save.bossBest || 0) + 1));
+  startLevelCore(levelOverride);
+}
+function nextBossStage(){
+  closeOverlay('result-overlay');
+  startBoss(bossStage + 1);
+}
+
+/* ---------- 60 秒极速冲分模式（gameMode === 'blitz'） ----------
+   不限步数，60 秒纯拼手速和连锁，高连击与四/五连奖励额外秒数，最高分写入存档。 */
+let blitzLeft = 60, blitzTimer = null;
+function stopBlitzTimer(){
+  if(blitzTimer){ clearInterval(blitzTimer); blitzTimer = null; }
+}
+function startBlitzTimer(){
+  stopBlitzTimer();
+  blitzTimer = setInterval(() => {
+    if(gameMode !== 'blitz' || gameOver){ stopBlitzTimer(); return; }
+    if(document.hidden) return;
+    const setOv = document.getElementById('settings-overlay');
+    if(setOv && setOv.classList.contains('show')) return;
+    blitzLeft = Math.max(0, blitzLeft - 1);
+    renderHud();
+    if(blitzLeft <= 5 && blitzLeft > 0 && settings.sfx) webaudioSfx(740, 0.06, 'sine', 0.2);
+    if(blitzLeft <= 0) finishBlitz();
+  }, 1000);
+}
+function addBlitzTime(sec){
+  if(gameMode !== 'blitz' || gameOver || sec <= 0) return;
+  blitzLeft = Math.min(99, blitzLeft + sec);
+  renderHud();
+  const mp = document.getElementById('moves-panel');
+  if(mp && settings.anim){
+    const pop = document.createElement('div');
+    pop.className = 'time-add-pop';
+    pop.textContent = '+' + sec + 's';
+    mp.appendChild(pop);
+    setTimeout(() => { if(pop.parentNode) pop.parentNode.removeChild(pop); }, 880);
+  }
+}
+function finishBlitz(){
+  stopBlitzTimer();
+  if(gameOver) return;
+  gameOver = true;
+  const stars = score >= 5000 ? 3 : score >= 2500 ? 2 : 1;
+  showResult(true, stars, 0);
+}
+function startBlitz(){
+  initAudio(); SFX.click();
+  gameMode = 'blitz';
+  const base = LEVELS[0];
+  levelOverride = {
+    no: 0,
+    rows: 7, cols: 7,
+    moves: 999,
+    needs: [999, 999, 999],
+    types: base.types,
+    bg: 'aurora',
+    themeColor: '#38bdf8',
+  };
+  startLevelCore(levelOverride);
+}
+
+/* ---------- 机制图鉴弹窗（#codex-overlay） ---------- */
+const MECH_BUFF_KEYS = new Set(['gift','star','sand','wild','bond','chest','prism','seed','surge','swaps']);
+let codexFilter = 'all';
+function renderCodex(){
+  const tabs = $('#codex-tabs'), grid = $('#codex-grid');
+  if(!tabs || !grid) return;
+  const tabDefs = [
+    { id:'all',    label:'codex_all' },
+    { id:'hazard', label:'codex_hazard' },
+    { id:'buff',   label:'codex_buff' },
+  ];
+  tabs.innerHTML = '';
+  tabDefs.forEach(td => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lv-tab' + (codexFilter === td.id ? ' on' : '');
+    b.textContent = T(td.label);
+    b.addEventListener('click', () => { SFX.click(); codexFilter = td.id; renderCodex(); });
+    tabs.appendChild(b);
+  });
+  const list = MECH_META.filter(m => {
+    const isBuff = MECH_BUFF_KEYS.has(m.key);
+    return codexFilter === 'all' || (codexFilter === 'buff' ? isBuff : !isBuff);
+  });
+  grid.innerHTML = list.map(m => {
+    const isBuff = MECH_BUFF_KEYS.has(m.key);
+    return '<div class="cdx-card' + (isBuff ? ' buff' : '') + '">'
+      + '<div class="cdx-head"><span class="cdx-ic">' + m.icon + '</span>'
+      + '<span class="cdx-name">' + T(m.name) + '</span>'
+      + '<span class="cdx-tag">' + T(isBuff ? 'codex_tag_buff' : 'codex_tag_hazard') + '</span></div>'
+      + '<div class="cdx-desc">' + T(m.note) + '</div></div>';
+  }).join('');
+}
+function openCodex(){
+  SFX.click();
+  renderCodex();
+  openOverlay('codex-overlay');
+}
+
 function nextLevel(){
   if(level >= LEVELS.length){ goHome(); return; }
   startLevel(level + 1);
@@ -8986,9 +9731,12 @@ function restart(){
      果冻是格子级状态，restart 要重置；doRevive 保留棋盘，所以不清果冻。 */
   jellyGrid = initJellyGrid((currentLevelDef() || {}).jellies);
   { const _d = (currentLevelDef() || {}); curseLeft = _d.curse || 0; cursePending = false; petrifyLeft = _d.petrify || 0; petrifyPending = false; blindLeft = _d.blind || 0; blindPending = false; devourLeft = _d.devour || 0; devourPending = false; rotLeft = _d.rotate || 0; rotPending = false; venomLeft = _d.venom || 0; venomPending = false; gravLeft = _d.gravity || 0; gravPending = false; gravUp = true; riftLeft = _d.rift || 0; riftPending = false; collapseLeft = _d.collapse || 0; collapsePending = false; collapseLevel = 0; collapsedCells = new Set(); scrambleLeft = _d.scramble || 0; scramblePending = false; fuseLeft = _d.fuse || 0; fusePending = false; magnetLeft = _d.magnet || 0; magnetPending = false; hueLeft = _d.hue || 0; huePending = false; stormLeft = _d.storm || 0; stormPending = false; vineLeft = _d.vine || 0; vinePending = false; giftLeft = _d.gift || 0; giftPending = false; inkLeft = _d.ink || 0; inkPending = false; starLeft = _d.star || 0; starPending = false; tideLeft = _d.tide || 0; tidePending = false; wildLeft = _d.wild || 0; wildPending = false; sinkLeft = _d.sink || 0; sinkPending = false; bondLeft = _d.bond || 0; bondPending = false; chestLeft = _d.chest || 0; chestPending = false; frostLeft = _d.frost || 0; frostPending = false; frostList = []; prismLeft = _d.prism || 0; prismPending = false; seedLeft = _d.seed || 0; seedPending = false; seedList = []; surgeLeft = _d.surge || 0; surgePending = false; swapSel = null; }
-  score = 0; reviveUsed = false;
+  score = 0; resetScoreDisplay(0); setBoardFever(0);
+  reviveUsed = false; usedBoosterThisRun = false;
   boosters = Object.assign({}, BOOSTER_MAX);   /* 道具每关复原 */
   boosters.swap = (currentLevelDef() || {}).swaps || 0;   /* 妙手按关配额 */
+  if(gameMode === 'boss') initBossState();
+  if(gameMode === 'blitz'){ blitzLeft = 60; startBlitzTimer(); } else { stopBlitzTimer(); }
   deselect(); boosterMode = null;
   document.querySelectorAll('.booster').forEach(x=>x.classList.remove('armed'));
   initGoals();
@@ -9096,9 +9844,11 @@ function refreshHome(){
   const dl = $('#daily-label');
   if(dl){
     const done = dailyDoneToday();
-    dl.textContent = done ? T('daily_done') : T('daily');
+    dl.textContent = done ? T('daily_done') : T('daily_short');
     $('#btn-daily').classList.toggle('done', done);
   }
+  const ab = $('#home-ach-badge');
+  if(ab) ab.textContent = Object.keys(achSave.unlocked).length;
   renderLevelSelect();
 }
 
@@ -9162,9 +9912,22 @@ function pondTotalStars(){
   return Math.min(POND_ITEMS[POND_ITEMS.length-1].need, n);
 }
 
+let pondNight = false;
+function togglePondNight(){
+  SFX.click();
+  pondNight = !pondNight;
+  const scene = $('#pond-scene');
+  if(scene) scene.classList.toggle('night-pond', pondNight);
+  const btn = $('#pond-mode-btn');
+  if(btn) btn.textContent = T(pondNight ? 'pond_day' : 'pond_night');
+}
+
 function renderPond(){
   const scene = $('#pond-scene');
   if(!scene) return;
+  scene.classList.toggle('night-pond', pondNight);
+  const modeBtn = $('#pond-mode-btn');
+  if(modeBtn) modeBtn.textContent = T(pondNight ? 'pond_day' : 'pond_night');
   const total = pondTotalStars();
   const maxNeed = POND_ITEMS[POND_ITEMS.length-1].need;
   const next = POND_ITEMS.find(it => it.need > total);
@@ -9180,7 +9943,12 @@ function renderPond(){
     '<span class="ps-sun"></span><span class="ps-cloud c1"></span><span class="ps-cloud c2"></span><span class="ps-water"></span><span class="ps-wave"></span>'
     + '<span class="ps-ripple r1"></span><span class="ps-ripple r2"></span>'
     + '<span class="ps-streak s1"></span><span class="ps-streak s2"></span><span class="ps-streak s3"></span><span class="ps-streak s4"></span>'
-    + '<span class="ps-fish f1"></span><span class="ps-fish f2"></span>');
+    + '<span class="ps-fish f1"></span><span class="ps-fish f2"></span>'
+    + '<span class="ps-firefly" style="left:16%;top:28%;animation-delay:0s"></span>'
+    + '<span class="ps-firefly" style="left:42%;top:22%;animation-delay:-1.3s"></span>'
+    + '<span class="ps-firefly" style="left:70%;top:32%;animation-delay:-2.4s"></span>'
+    + '<span class="ps-firefly" style="left:82%;top:54%;animation-delay:-0.8s"></span>'
+    + '<span class="ps-firefly" style="left:28%;top:58%;animation-delay:-3.1s"></span>');
   let bi = 0;
   for(const it of POND_ITEMS){
     const unlocked = total >= it.need;
@@ -9261,6 +10029,8 @@ function renderStats(){
     { num: cleared + '/' + LEVELS.length, label: T('st_cleared') },
     { num: T('st_days', { n: dailyDays }) + ' · ' + T('st_streak', { n: dailyStreak() }), label: T('st_daily') },
     { num: T('st_rounds', { n: save.endless.round || 0 }) + ' · ' + (save.endless.score || 0), label: T('st_endless') },
+    { num: (save.blitzBest || 0) + ' pts', label: T('st_blitz') },
+    { num: 'Lv.' + (save.bossBest || 0), label: T('boss_btn') },
   ];
   sum.innerHTML = cards.map(function(c){
     return '<div class="stat-card"><div class="sc-num">' + c.num + '</div><div class="sc-label">' + c.label + '</div></div>';
@@ -9538,6 +10308,7 @@ var PacGame = (function(){
     if(win){
       boosters.hammer++; boosters.bomb++; boosters.moves++;
       renderHud();
+      unlockAch('pac_clear');
       toast(T('pac_win'));
       launchConfetti(3);
       SFX.end && SFX.end();
@@ -9815,7 +10586,11 @@ function goHome(){
   ['night','sunset','candy','party','galaxy','abyss','lava','mirror','doom','brass','mist','void','swamp','gravity','chaos','rubble','prism','ruin','forge','magnetic','aurora','gale','jungle','bloom','inkpond','astral','sands','tide','mirage','cavern','meadow','vault','glacier','volt','orchid','chasm','nova','amethyst','canyon','jade','eclipse','lagoon','ember','crown','themed','dark-theme'].forEach(k=>document.body.classList.remove(k));
   document.body.style.removeProperty('--theme-color');
   /* 退出特殊模式：回到正常关卡流程 */
-  gameMode = 'normal'; levelOverride = null; endlessRound = 0; endlessScore = 0;
+  stopBlitzTimer(); setBoardFever(0);
+  gameMode = 'normal'; levelOverride = null; endlessRound = 0; endlessScore = 0; customTitle = '';
+  const bb = $('#boss-bar'); if(bb) bb.classList.add('hide');
+  const gp = $('#goal-panel'); if(gp) gp.style.display = '';
+  const mp = $('#moves-panel'); if(mp) mp.classList.remove('low-moves');
   refreshHome();
   $('#home').classList.remove('hide');
 }
@@ -9956,8 +10731,12 @@ const PRELOAD = {
       el.classList.add('done');
       setTimeout(function(){ el.style.display = 'none'; }, 500);
     }, 300);
-    /* 进首页后弹公告：等 loader 淡出完再弹，避免两个浮层打架 */
-    setTimeout(function(){ try { maybeShowNotice(); } catch(e){} }, 900);
+    /* 进首页后：若带 ?custom= 好友挑战码则直接进入该挑战，否则正常弹公告 */
+    setTimeout(function(){
+      try {
+        if(!checkSharedCustomUrl()) maybeShowNotice();
+      } catch(e){}
+    }, 900);
     /* 后台补载：其余关卡素材 + mascot3d 包，放行后再慢慢拉 */
     setTimeout(function(){ try { startBackgroundLoad(); } catch(e){} }, 1500);
     /* 统计脚本最后插：不跟首屏素材、也不跟后台补载抢带宽（排队的埋点会一起补发） */
@@ -10031,12 +10810,307 @@ PRELOAD.init();
 preloadImages(collectPreloadImages());
 setTimeout(()=>{ PRELOAD.force(); }, 8000);   /* 超时兜底：8 秒强制放行 */
 
+/* ---------- 成就徽章系统 ----------
+   12 枚全场景成就，独立 localStorage 存档，解锁即从顶部滑入横幅并刷新首页角标。
+   老玩家首次载入会通过 syncRetroAch(true) 自动静默补齐已达成的历史成就。 */
+const ACH_KEY = 'naiwa-xxl-ach-v1';
+const achSave = { unlocked:{} };
+const ACH_LIST = [
+  { id:'first_win',     icon:'🌱', t:'ach_first_win',     d:'ach_first_win_d' },
+  { id:'star_30',       icon:'⭐', t:'ach_star_30',       d:'ach_star_30_d' },
+  { id:'star_100',      icon:'🌟', t:'ach_star_100',      d:'ach_star_100_d' },
+  { id:'combo_5',       icon:'🔥', t:'ach_combo_5',       d:'ach_combo_5_d' },
+  { id:'special_combo', icon:'💥', t:'ach_special_combo', d:'ach_special_combo_d' },
+  { id:'no_booster',    icon:'💎', t:'ach_no_booster',    d:'ach_no_booster_d' },
+  { id:'daily_3',       icon:'📅', t:'ach_daily_3',       d:'ach_daily_3_d' },
+  { id:'endless_5',     icon:'♾️', t:'ach_endless_5',     d:'ach_endless_5_d' },
+  { id:'boss_slayer',   icon:'⚔️', t:'ach_boss_slayer',   d:'ach_boss_slayer_d' },
+  { id:'boss_master',   icon:'👑', t:'ach_boss_master',   d:'ach_boss_master_d' },
+  { id:'pac_clear',     icon:'🟡', t:'ach_pac_clear',     d:'ach_pac_clear_d' },
+  { id:'custom_play',   icon:'🛠️', t:'ach_custom_play',   d:'ach_custom_play_d' },
+];
+let achQueue = [], achShowing = false;
+function loadAch(){
+  try{
+    const raw = localStorage.getItem(ACH_KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(o && o.unlocked && typeof o.unlocked === 'object') achSave.unlocked = o.unlocked;
+  }catch(e){}
+}
+function persistAch(){
+  try{ localStorage.setItem(ACH_KEY, JSON.stringify(achSave)); }catch(e){}
+}
+function unlockAch(id, silent){
+  const item = ACH_LIST.find(x => x.id === id);
+  if(!item || achSave.unlocked[id]) return;
+  achSave.unlocked[id] = Date.now();
+  persistAch();
+  const ab = $('#home-ach-badge');
+  if(ab) ab.textContent = Object.keys(achSave.unlocked).length;
+  if(!silent){
+    achQueue.push(item);
+    flushAchQueue();
+  }
+}
+function flushAchQueue(){
+  if(achShowing || !achQueue.length) return;
+  achShowing = true;
+  const item = achQueue.shift();
+  const bn = $('#ach-banner');
+  if(!bn){ achShowing = false; return; }
+  $('#ab-icon').textContent = item.icon;
+  $('#ab-tag').textContent = T('ach_unlocked_tag');
+  $('#ab-name').textContent = T(item.t);
+  bn.classList.add('show');
+  if(settings.sfx){ webaudioSfx(660, 0.14, 'triangle', 0.32, 880, 0); webaudioSfx(880, 0.22, 'sine', 0.35, 1320, 0.1); }
+  setTimeout(() => {
+    bn.classList.remove('show');
+    setTimeout(() => { achShowing = false; flushAchQueue(); }, 320);
+  }, 2600);
+}
+function syncRetroAch(silent){
+  let totalStars = 0;
+  LEVELS.forEach(l => { totalStars += starsOf(l.no); });
+  if(starsOf(1) > 0 || save.unlocked > 1) unlockAch('first_win', silent);
+  if(totalStars >= 30) unlockAch('star_30', silent);
+  if(totalStars >= 100) unlockAch('star_100', silent);
+  const dailyCnt = Object.keys(dailySave.days).filter(k => dailyStarsOf(k) > 0).length;
+  if(dailyCnt >= 3) unlockAch('daily_3', silent);
+  if((save.endless.round || 0) >= 5) unlockAch('endless_5', silent);
+  if((save.bossBest || 0) >= 1) unlockAch('boss_slayer', silent);
+  if((save.bossBest || 0) >= 3) unlockAch('boss_master', silent);
+}
+function renderAchievements(){
+  const grid = $('#ach-grid'), sum = $('#ach-summary');
+  if(!grid) return;
+  const doneCnt = ACH_LIST.filter(x => !!achSave.unlocked[x.id]).length;
+  if(sum) sum.textContent = T('ach_progress', { n: doneCnt, m: ACH_LIST.length });
+  grid.innerHTML = ACH_LIST.map(a => {
+    const ok = !!achSave.unlocked[a.id];
+    return '<div class="ach-card' + (ok ? '' : ' locked') + '">'
+      + '<div class="ach-ic">' + a.icon + '</div>'
+      + '<div class="ach-meta"><div class="ach-t">' + T(a.t) + '</div>'
+      + '<div class="ach-d">' + T(a.d) + '</div></div></div>';
+  }).join('');
+}
+function openAchievements(){
+  SFX.click();
+  renderAchievements();
+  openOverlay('ach-overlay');
+}
+
+/* ---------- 自定义关卡出题器与挑战码分享 ----------
+   纯前端编解码（NW1- + base64url JSON），支持粘贴链接/短码或直接打开 ?custom=... 游玩。 */
+const CREATOR_SHAPES = [
+  { id:'full',    label:'cr_sh_full',    rows:7, cols:7, fn:null },
+  { id:'diamond', label:'cr_sh_diamond', rows:7, cols:7, fn:(r,c)=>Math.abs(r-3)+Math.abs(c-3)<=3 },
+  { id:'circle',  label:'cr_sh_circle',  rows:7, cols:7, fn:(r,c)=>{ const dx=(c-3)/3.15, dy=(r-3)/3.15; return dx*dx+dy*dy<=1; } },
+  { id:'cut',     label:'cr_sh_cut',     rows:7, cols:7, fn:(r,c)=>!((r<2||r>4)&&(c<2||c>4)) },
+  { id:'cross',   label:'cr_sh_cross',   rows:7, cols:7, fn:(r,c)=>(r>=2&&r<=4)||(c>=2&&c<=4) },
+  { id:'big',     label:'cr_sh_big',     rows:8, cols:8, fn:null },
+];
+const CREATOR_THEMES = [
+  { id:'',        color:'#6ea8eb', baseLv:1 },
+  { id:'night',   color:'#3d56b2', baseLv:5 },
+  { id:'lava',    color:'#e85d3f', baseLv:11 },
+  { id:'abyss',   color:'#9c2b4e', baseLv:10 },
+  { id:'candy',   color:'#f588b8', baseLv:7 },
+  { id:'void',    color:'#5c42b8', baseLv:16 },
+  { id:'swamp',   color:'#3a9668', baseLv:17 },
+  { id:'galaxy',  color:'#7f5af0', baseLv:9 },
+];
+const CREATOR_DIFFS = [
+  { id:'easy', label:'cr_df_easy', needs:[10, 9, 8] },
+  { id:'mid',  label:'cr_df_mid',  needs:[16, 14, 12] },
+  { id:'hard', label:'cr_df_hard', needs:[24, 20, 18] },
+];
+const CREATOR_MECHS = ['rotate','curse','petrify','venom','fuse','ink','wild','star','chest','tide','gravity','storm'];
+const crState = { shape:'full', theme:'night', moves:22, diff:'mid', mechs:[] };
+
+function renderCreator(){
+  const nm = $('#cr-name');
+  if(nm && !nm.placeholder) nm.placeholder = T('cr_default_name');
+  else if(nm) nm.placeholder = T('cr_default_name');
+  const shWrap = $('#cr-shapes');
+  if(shWrap){
+    shWrap.innerHTML = '';
+    CREATOR_SHAPES.forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cr-pill' + (crState.shape === s.id ? ' on' : '');
+      b.textContent = T(s.label);
+      b.addEventListener('click', () => { SFX.click(); crState.shape = s.id; renderCreator(); });
+      shWrap.appendChild(b);
+    });
+  }
+  const thWrap = $('#cr-themes');
+  if(thWrap){
+    thWrap.innerHTML = '';
+    CREATOR_THEMES.forEach(th => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cr-swatch' + (crState.theme === th.id ? ' on' : '');
+      b.style.background = th.color;
+      b.addEventListener('click', () => { SFX.click(); crState.theme = th.id; renderCreator(); });
+      thWrap.appendChild(b);
+    });
+  }
+  const mv = $('#cr-moves'), mvVal = $('#cr-moves-val');
+  if(mv){ mv.value = crState.moves; if(mvVal) mvVal.textContent = crState.moves; }
+  const dfWrap = $('#cr-diffs');
+  if(dfWrap){
+    dfWrap.innerHTML = '';
+    CREATOR_DIFFS.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cr-pill' + (crState.diff === d.id ? ' on' : '');
+      b.textContent = T(d.label);
+      b.addEventListener('click', () => { SFX.click(); crState.diff = d.id; renderCreator(); });
+      dfWrap.appendChild(b);
+    });
+  }
+  const mcWrap = $('#cr-mechs'), mcCnt = $('#cr-mechs-cnt');
+  if(mcCnt) mcCnt.textContent = crState.mechs.length + '/2';
+  if(mcWrap){
+    mcWrap.innerHTML = '';
+    CREATOR_MECHS.forEach(mk => {
+      const meta = MECH_META.find(x => x.key === mk);
+      if(!meta) return;
+      const on = crState.mechs.includes(mk);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cr-pill' + (on ? ' on' : '');
+      b.textContent = meta.icon + ' ' + T(meta.name);
+      b.addEventListener('click', () => {
+        SFX.click();
+        if(on) crState.mechs = crState.mechs.filter(x => x !== mk);
+        else if(crState.mechs.length >= 2) { toast(T('cr_max2')); return; }
+        else crState.mechs.push(mk);
+        renderCreator();
+      });
+      mcWrap.appendChild(b);
+    });
+  }
+}
+const crRangeEl = $('#cr-moves');
+if(crRangeEl){
+  crRangeEl.addEventListener('input', () => {
+    crState.moves = parseInt(crRangeEl.value, 10) || 22;
+    const v = $('#cr-moves-val'); if(v) v.textContent = crState.moves;
+  });
+}
+function openCreator(){
+  SFX.click();
+  renderCreator();
+  openOverlay('creator-overlay');
+}
+function getCreatorConfig(){
+  const nm = ($('#cr-name') && $('#cr-name').value || '').trim().slice(0, 16);
+  return { n: nm || T('cr_default_name'), s: crState.shape, t: crState.theme, m: crState.moves, d: crState.diff, k: crState.mechs.slice(0, 2) };
+}
+function encodeCustomCode(cfg){
+  const json = JSON.stringify(cfg);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for(let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'NW1-' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeCustomCode(raw){
+  if(!raw) return null;
+  let str = String(raw).trim();
+  const m = str.match(/[?&#]custom=([A-Za-z0-9_-]+)/);
+  if(m) str = m[1];
+  if(!str.startsWith('NW1-')) return null;
+  try{
+    let b64 = str.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+    while(b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const o = JSON.parse(new TextDecoder().decode(bytes));
+    if(!o || typeof o !== 'object') return null;
+    return o;
+  }catch(e){ return null; }
+}
+function buildCustomDef(cfg){
+  const sh = CREATOR_SHAPES.find(x => x.id === cfg.s) || CREATOR_SHAPES[0];
+  const th = CREATOR_THEMES.find(x => x.id === cfg.t) || CREATOR_THEMES[0];
+  const df = CREATOR_DIFFS.find(x => x.id === cfg.d) || CREATOR_DIFFS[1];
+  const base = LEVELS[(th.baseLv || 1) - 1] || LEVELS[0];
+  const def = {
+    no: 99,
+    rows: sh.rows, cols: sh.cols,
+    shape: sh.fn || null,
+    moves: Math.max(10, Math.min(40, parseInt(cfg.m, 10) || 22)),
+    needs: df.needs.slice(),
+    types: base.types,
+    bg: th.id || undefined,
+    themeColor: th.color,
+  };
+  (Array.isArray(cfg.k) ? cfg.k.slice(0, 2) : []).forEach(mk => {
+    if(CREATOR_MECHS.includes(mk)) def[mk] = 4;
+  });
+  return def;
+}
+function launchCustomConfig(cfg){
+  initAudio();
+  customTitle = String(cfg.n || T('cr_default_name')).slice(0, 16);
+  gameMode = 'custom';
+  levelOverride = buildCustomDef(cfg);
+  closeOverlay('creator-overlay');
+  unlockAch('custom_play');
+  startLevelCore(levelOverride);
+}
+function playCreatorLevel(){
+  SFX.click();
+  launchCustomConfig(getCreatorConfig());
+}
+function copyCreatorLink(){
+  SFX.click();
+  const code = encodeCustomCode(getCreatorConfig());
+  const url = (location.protocol === 'http:' || location.protocol === 'https:')
+    ? (location.origin + location.pathname + '?custom=' + code)
+    : code;
+  unlockAch('custom_play');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(() => toast(T('cr_copied'))).catch(() => {
+      const inp = $('#cr-import'); if(inp){ inp.value = url; inp.select(); }
+      toast(T('cr_copy_fallback'));
+    });
+  } else {
+    const inp = $('#cr-import'); if(inp){ inp.value = url; inp.select(); }
+    toast(T('cr_copy_fallback'));
+  }
+}
+function playImportedCode(){
+  SFX.click();
+  const inp = $('#cr-import');
+  const cfg = decodeCustomCode(inp ? inp.value : '');
+  if(!cfg){ SFX.invalid(); toast(T('cr_bad_code')); return; }
+  launchCustomConfig(cfg);
+}
+function checkSharedCustomUrl(){
+  try{
+    const qs = new URLSearchParams(location.search);
+    const raw = qs.get('custom');
+    if(!raw) return false;
+    const cfg = decodeCustomCode(raw);
+    if(!cfg) return false;
+    launchCustomConfig(cfg);
+    toast(T('cr_loaded', { name: customTitle }));
+    return true;
+  }catch(e){ return false; }
+}
+
 /* ---------- 启动 ---------- */
 window.addEventListener('resize', ()=>{ layoutBoard(); for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const t=board[r]&&board[r][c]; if(t) placeTile(t,r,c); } });
 loadLang();       /* 语言存档要在任何 T() 之前读出来 */
 loadVolumes();
 loadSave();
 loadDaily();      /* 每日挑战完成记录（独立 key，不混进正常进度存档） */
+loadAch();
+syncRetroAch(true);
 initGoals();
 layoutBoard();
 applyAnimSetting();
