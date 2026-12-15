@@ -18,6 +18,9 @@
     display:flex; justify-content:center; align-items:flex-start;
     min-height:100%; overflow-x:hidden;
   }
+  /* 在首页时锁住页面外层滚动，避免底下的 #app 把右侧滚动条撑出来；同时暂停后台棋盘待机动画 */
+  body.on-home { overflow:hidden; height:100vh; height:100dvh; }
+  body.on-home #app .tile .face { animation-play-state:paused !important; }
 
   /* min-height:100% + justify-content:center：内容比视口矮时上下均分留白（原来是顶部对齐，
      高屏手机上棋盘下方会空出一大片）。内容高于视口时 min-height 不生效，顶部不会被裁。 */
@@ -151,10 +154,9 @@
   #boss-bar {
     width:100%; display:flex; align-items:center; gap:10px;
     padding:8px 12px; border-radius:18px; position:relative; overflow:visible;
-    background:linear-gradient(135deg, rgba(32,18,46,.86), rgba(66,22,42,.86));
+    background:linear-gradient(135deg, rgba(32,18,46,.92), rgba(66,22,42,.92));
     border:1.5px solid rgba(255,142,120,.55);
-    box-shadow:0 8px 20px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.2);
-    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.22);
     color:#fff; z-index:3;
   }
   #boss-bar.hide { display:none; }
@@ -262,10 +264,9 @@
     box-shadow:0 5px 12px color-mix(in srgb, var(--theme-color) 36%, transparent), inset 0 1.5px 0 rgba(255,255,255,.45);
   }
   body.dark-theme #goal-panel {
-    background:rgba(16, 22, 38, .66);
+    background:rgba(16, 22, 38, .82);
     border-color:color-mix(in srgb, var(--theme-color) 55%, rgba(255,255,255,.28));
     box-shadow:0 6px 16px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.16);
-    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   }
   body.dark-theme .goal-item {
     background:rgba(255,255,255,.12);
@@ -274,10 +275,9 @@
   body.dark-theme .goal-item .g-num { color:#fff4d6; text-shadow:0 1px 2px rgba(0,0,0,.45); }
   body.dark-theme .goal-item.done .g-num { color:#7ef2a6; }
   body.dark-theme #board-wrap {
-    background:rgba(12, 18, 32, .46);
+    background:rgba(12, 18, 32, .62);
     border-color:color-mix(in srgb, var(--theme-color) 52%, rgba(255,255,255,.26));
-    box-shadow:inset 0 2px 10px rgba(0,0,0,.35), 0 14px 30px rgba(0,0,0,.42), 0 0 24px color-mix(in srgb, var(--theme-color) 24%, transparent);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.35), 0 14px 30px rgba(0,0,0,.42), 0 0 22px color-mix(in srgb, var(--theme-color) 22%, transparent);
   }
   body.dark-theme .cell-bg {
     background:rgba(255,255,255,.13);
@@ -285,11 +285,10 @@
   }
   body.dark-theme .cell-bg.inactive { background:rgba(255,255,255,.04); opacity:.35; }
   body.dark-theme .mech-pill {
-    background:rgba(16, 22, 38, .68);
+    background:rgba(16, 22, 38, .82);
     border-color:color-mix(in srgb, var(--theme-color) 58%, rgba(255,255,255,.3));
     color:#eef4ff;
     box-shadow:0 4px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.15);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
   }
   body.dark-theme .mech-pill .mp-cd {
     background:color-mix(in srgb, var(--theme-color) 42%, rgba(255,255,255,.18)); color:#fff;
@@ -323,12 +322,12 @@
     pointer-events:none; transition:transform .15s;
     border-radius:50%;
   }
-  .tile .face img { width:94%; height:94%; object-fit:contain; display:block; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+  .tile .face img { width:94%; height:94%; object-fit:contain; display:block; }
   /* 待机呼吸：让静止的棋盘"活"。挂在 .face（只 scale 不碰位置）；随机相位由
-     JS 建棋子时 inline 设负 animation-delay。特异性低于 .tile.clearing .face，
-     消除 pop 照常覆盖；关动画由下面的 .no-anim 规则一并禁掉。 */
-  .tile .face { animation:idleBreath 2.6s ease-in-out infinite; }
-  @keyframes idleBreath { 0%,100% { transform:scale(1); } 50% { transform:scale(1.035); } }
+     JS 建棋子时 inline 设负 animation-delay。消除/下落期间暂停呼吸动画省 GPU 合成开销。 */
+  .tile .face { animation:idleBreath 3.4s ease-in-out infinite; }
+  #board.is-busy .tile .face { animation-play-state:paused; }
+  @keyframes idleBreath { 0%,100% { transform:scale(1); } 50% { transform:scale(1.03); } }
   /* 牢笼棋子：不能交换/拖动，但可参与匹配和被道具消除 */
   .tile.caged { cursor:not-allowed; }
   .tile.caged .face { position:relative; }
@@ -1085,11 +1084,14 @@
   /* ---------- 开始页（仿开心消消乐） ---------- */
   #home {
     position:fixed; inset:0; z-index:100; overflow:hidden;
+    height:100vh; height:100dvh; padding:10px 12px 14px;
     background: linear-gradient(#7ec3f5 0%, #a8d6f9 45%, #cde9c0 78%, #9ed684 100%);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    transition:opacity .35s, visibility .35s;
+    transition:opacity .3s, visibility .3s;
   }
-  #home.hide { opacity:0; visibility:hidden; }
+  /* 隐藏首页时立刻暂停全部背景/按钮/气泡动画，避免进关后在后台白吃 60fps CPU/GPU */
+  #home.hide { opacity:0; visibility:hidden; pointer-events:none; }
+  #home.hide, #home.hide *, #home.hide::before { animation-play-state:paused !important; }
   /* 太阳 */
   #home::before {
     content:""; position:absolute; top:8%; right:12%; width:90px; height:90px; border-radius:50%;
@@ -1114,50 +1116,54 @@
   .cloud.c3::after { width:36px; height:36px; top:-16px; left:70px; }
   @keyframes cloudDrift { from { transform:translateX(0);} to { transform:translateX(calc(100vw + 300px));} }
 
-  .home-bubble { position:absolute; animation:bubbleFloat 4s ease-in-out infinite; filter:drop-shadow(0 3px 3px rgba(0,0,0,.2)); }
+  .home-bubble { position:absolute; animation:bubbleFloat 4.4s ease-in-out infinite; pointer-events:none; }
   .home-bubble img { width:50px; height:50px; object-fit:contain; display:block; }
   @keyframes bubbleFloat { 0%,100%{ transform:translateY(0) rotate(-6deg);} 50%{ transform:translateY(-18px) rotate(6deg);} }
 
-  #home-logo { display:flex; gap:4px; margin-bottom:8px; z-index:2; position:relative; }
+  #home-logo { display:flex; gap:4px; margin-bottom:4px; z-index:2; position:relative; }
   /* 吉祥物：站在标题右侧的透明底立绘，轻微摇摆。
      z-index:-1 垫在标题字后（logo 的 z-index:2 建立 stacking context），
      探出的部分压住一点字，有「融进标题」的感觉。 */
   #home-logo .home-mascot {
-    position:absolute; right:-26px; bottom:-8px; width:clamp(72px, 19vw, 94px);
+    position:absolute; right:-24px; bottom:-8px; width:clamp(66px, 16vw, 88px);
     z-index:-1; pointer-events:none;
-    filter:drop-shadow(0 6px 8px rgba(60,110,60,.35));
-    animation:mascotSway 2.6s ease-in-out infinite;
+    filter:drop-shadow(0 5px 7px rgba(60,110,60,.3));
+    animation:mascotSway 2.8s ease-in-out infinite;
   }
   @keyframes mascotSway {
     0%,100% { transform:rotate(-2deg) translateY(0); }
-    50% { transform:rotate(2.5deg) translateY(-8px); }
+    50% { transform:rotate(2.5deg) translateY(-7px); }
   }
   #home-logo span {
-    font-size:clamp(44px, 13vw, 68px); font-weight:900; font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:clamp(40px, 11vw, 62px); font-weight:900; font-family:"PingFang SC","Microsoft YaHei",sans-serif;
     -webkit-text-stroke:3px #fff; paint-order:stroke fill;
     text-shadow:0 4px 0 rgba(0,0,0,.18), 0 8px 14px rgba(0,0,0,.2);
-    animation:logoBounce 1.6s ease-in-out infinite;
+    animation:logoBounce 1.8s ease-in-out infinite;
   }
-  /* 「奶蛙」= 品牌绿，「消消乐」= 三色糖果 */
-  #home-logo span:nth-child(1){ color:#5cb82e; transform:rotate(-6deg); }
-  #home-logo span:nth-child(2){ color:#5cb82e; transform:rotate(-2deg); animation-delay:.1s; }
-  #home-logo span:nth-child(3){ color:#ff9d1b; transform:rotate(1deg); animation-delay:.2s; }
-  #home-logo span:nth-child(4){ color:#ff5c9e; transform:rotate(3deg); animation-delay:.3s; }
-  #home-logo span:nth-child(5){ color:#3d9be9; transform:rotate(6deg); animation-delay:.4s; }
-  @keyframes logoBounce { 0%,100%{ margin-top:0;} 50%{ margin-top:-10px;} }
+  /* 「奶蛙」= 品牌绿，「消消乐」= 三色糖果。用纯 transform（不再动 margin-top 触发全屏重排！） */
+  #home-logo span:nth-child(1){ color:#5cb82e; --r:-6deg; }
+  #home-logo span:nth-child(2){ color:#5cb82e; --r:-2deg; animation-delay:.1s; }
+  #home-logo span:nth-child(3){ color:#ff9d1b; --r:1deg; animation-delay:.2s; }
+  #home-logo span:nth-child(4){ color:#ff5c9e; --r:3deg; animation-delay:.3s; }
+  #home-logo span:nth-child(5){ color:#3d9be9; --r:6deg; animation-delay:.4s; }
+  @keyframes logoBounce {
+    0%,100%{ transform:rotate(var(--r,0deg)) translateY(0); }
+    50%{ transform:rotate(var(--r,0deg)) translateY(-9px); }
+  }
   #home-sub {
-    color:#fff; font-weight:900; font-size:17px; letter-spacing:4px; z-index:2;
-    text-shadow:0 2px 3px rgba(40,90,160,.5); margin-bottom:44px;
+    color:#fff; font-weight:900; font-size:clamp(14px, 2.2vh, 17px); letter-spacing:4px; z-index:2;
+    text-shadow:0 2px 3px rgba(40,90,160,.5); margin-bottom:clamp(10px, 2.6vh, 28px);
   }
   #home-level-tag {
-    z-index:2; margin-top:12px; margin-bottom:16px; background:rgba(255,255,255,.85); color:#2f6fd0; font-weight:900;
-    padding:6px 22px; border-radius:999px; font-size:16px; box-shadow:0 3px 6px rgba(60,100,170,.25);
+    z-index:2; margin-top:clamp(6px, 1.3vh, 12px); margin-bottom:clamp(4px, 0.8vh, 8px);
+    background:rgba(255,255,255,.88); color:#2f6fd0; font-weight:900;
+    padding:5px 20px; border-radius:999px; font-size:15px; box-shadow:0 3px 6px rgba(60,100,170,.22);
   }
-  /* 首页顶部精简工具栏：左侧轻毛玻璃图标胶囊（战绩/池塘/成就/壁纸/出题），右侧设置齿轮 */
+  /* 首页顶部精简工具栏：左侧高透玻璃图标胶囊，右侧设置齿轮（不用昂贵实时 backdrop-filter，保证 60fps） */
   #home-top-bar {
     position:relative; width:100%; max-width:460px; z-index:6;
     display:flex; align-items:center; justify-content:space-between; gap:6px;
-    margin-bottom:auto; padding-bottom:10px; flex-shrink:0;
+    margin-bottom:auto; padding-bottom:6px; flex-shrink:0;
   }
   #home-tools {
     display:flex; align-items:center; gap:5px; flex-wrap:nowrap;
@@ -1165,17 +1171,17 @@
   }
   #home-tools::-webkit-scrollbar { display:none; }
   .ht-btn {
-    position:relative; border:1.5px solid rgba(255,255,255,.65); border-radius:13px;
-    background:rgba(255,255,255,.32); color:#1e4d8c; cursor:pointer; font-family:inherit;
+    position:relative; border:1.5px solid rgba(255,255,255,.78); border-radius:13px;
+    background:linear-gradient(180deg, rgba(255,255,255,.74), rgba(240,248,255,.56));
+    color:#1e4d8c; cursor:pointer; font-family:inherit;
     padding:5px 7px; display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
     gap:2px; min-width:42px; flex-shrink:0;
-    box-shadow:0 4px 12px rgba(40,85,145,.16), inset 0 1px 0 rgba(255,255,255,.78);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 4px 10px rgba(40,85,145,.15), inset 0 1px 0 rgba(255,255,255,.9);
     transition:transform .12s, background .18s;
   }
   .ht-btn svg { width:19px; height:19px; display:block; stroke:currentColor; }
   .ht-btn span { font-size:10px; font-weight:900; line-height:1; letter-spacing:.2px; white-space:nowrap; }
-  .ht-btn:active { transform:scale(.92); background:rgba(255,255,255,.52); }
+  .ht-btn:active { transform:scale(.92); }
   .ht-btn.ht-stats { color:#2c5fb8; }
   .ht-btn.ht-pond { color:#167a6e; }
   .ht-btn.ht-ach { color:#b86b08; }
@@ -1190,42 +1196,40 @@
   }
   #home-gear {
     pointer-events:auto; flex-shrink:0;
-    width:44px; height:44px; border-radius:14px; border:1.5px solid rgba(255,255,255,.65);
-    background:rgba(255,255,255,.32); color:#275ca8;
-    box-shadow:0 4px 12px rgba(40,85,145,.18), inset 0 1px 0 rgba(255,255,255,.78);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-    cursor:pointer; transition:transform .12s, background .18s;
+    width:44px; height:44px; border-radius:14px; border:1.5px solid rgba(255,255,255,.78);
+    background:linear-gradient(180deg, rgba(255,255,255,.74), rgba(240,248,255,.56));
+    color:#275ca8;
+    box-shadow:0 4px 10px rgba(40,85,145,.16), inset 0 1px 0 rgba(255,255,255,.9);
+    cursor:pointer; transition:transform .12s;
     display:flex; align-items:center; justify-content:center;
   }
   #home-gear svg { width:21px; height:21px; display:block; }
-  #home-gear:active { transform:scale(.92); background:rgba(255,255,255,.52); }
+  #home-gear:active { transform:scale(.92); }
 
-  /* 首页底部扩展玩法浮岛 Dock：放入流内居中排布，轻毛玻璃质感，任何屏高下都不会与上方按钮/进度条重叠 */
+  /* 首页底部扩展玩法浮岛 Dock：流内居中，紧贴底部且绝不撑出滚动条 */
   #home-dock {
-    position:relative; z-index:5; margin-top:12px;
-    display:flex; align-items:center; justify-content:center; gap:10px;
-    padding:7px 10px; border-radius:22px;
-    background:rgba(255,255,255,.28);
-    border:1.5px solid rgba(255,255,255,.6);
-    box-shadow:0 8px 22px rgba(35,75,130,.18), inset 0 1px 0 rgba(255,255,255,.72);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    position:relative; z-index:5; margin-top:auto;
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    padding:6px 9px; border-radius:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,.46), rgba(255,255,255,.28));
+    border:1.5px solid rgba(255,255,255,.68);
+    box-shadow:0 8px 20px rgba(35,75,130,.16), inset 0 1px 0 rgba(255,255,255,.82);
     max-width:calc(100vw - 20px); flex-shrink:0;
   }
-  #home { padding:10px 12px 16px; overflow-y:auto; }
-  #home-dock { margin-top:auto; }
   #mascot-space-trigger, #pacman-trigger, #backrooms-trigger {
-    position:relative; width:86px; height:86px; border:1px solid rgba(255,255,255,.45);
+    position:relative; width:clamp(70px, 11vh, 84px); height:clamp(70px, 11vh, 84px);
+    border:1px solid rgba(255,255,255,.5);
     padding:4px 2px; border-radius:15px;
-    background:rgba(255,255,255,.32); cursor:pointer; overflow:hidden;
+    background:rgba(255,255,255,.36); cursor:pointer; overflow:hidden;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    box-shadow:0 4px 10px rgba(40,85,120,.16), inset 0 1px 0 rgba(255,255,255,.6);
-    animation:mascotIdle 2.6s ease-in-out infinite;
-    transition:transform .14s, background .18s;
+    box-shadow:0 4px 10px rgba(40,85,120,.15), inset 0 1px 0 rgba(255,255,255,.65);
+    animation:mascotIdle 2.8s ease-in-out infinite;
+    transition:transform .14s;
     -webkit-tap-highlight-color:transparent;
   }
-  #mascot-space-trigger img { width:56px; height:56px; object-fit:contain; display:block; pointer-events:none; }
+  #mascot-space-trigger img { width:clamp(42px, 6.8vh, 54px); height:clamp(42px, 6.8vh, 54px); object-fit:contain; display:block; pointer-events:none; }
   #pacman-trigger { animation-delay:-0.85s; }
-  #pacman-trigger img { width:52px; height:52px; object-fit:contain; display:block; pointer-events:none; }
+  #pacman-trigger img { width:clamp(38px, 6.2vh, 50px); height:clamp(38px, 6.2vh, 50px); object-fit:contain; display:block; pointer-events:none; }
   #mascot-space-trigger .trigger-label,
   #pacman-trigger .trigger-label {
     font-size:12px; font-weight:900; color:#fff; margin-top:3px; pointer-events:none;
@@ -1285,7 +1289,7 @@
     box-shadow:0 4px 12px rgba(24,18,4,.35), inset 0 1px 0 rgba(255,235,160,.28);
     animation-delay:-1.7s;                 /* 相位再推一拍，三个入口依次起伏 */
   }
-  #backrooms-trigger img { width:52px; height:52px; object-fit:contain; display:block; pointer-events:none; }
+  #backrooms-trigger img { width:clamp(38px, 6.2vh, 50px); height:clamp(38px, 6.2vh, 50px); object-fit:contain; display:block; pointer-events:none; }
   #backrooms-trigger .trigger-label {
     font-size:12px; font-weight:900; color:#ffe9a0; margin-top:3px; pointer-events:none;
     text-shadow:0 1px 3px rgba(0,0,0,.85); line-height:1.1; white-space:nowrap;
@@ -1307,55 +1311,117 @@
     #mascot-space-trigger .trigger-label, #pacman-trigger .trigger-label,
     #backrooms-trigger .trigger-label { font-size:11px; margin-top:2px; }
   }
-  /* 手机横屏：高度极矮时收成紧凑条 */
+  /* 手机横屏 / 超矮分屏窗口：压缩垂直留白，确保 480px 高度下也完整落在一屏内 */
   @media (orientation:landscape) and (max-height:520px) {
-    #home { padding:50px 10px 10px; }
-    #home-sub { margin-bottom:8px; }
-    #home-dock { margin-top:6px; gap:6px; padding:4px 6px; border-radius:15px; }
-    #mascot-space-trigger, #pacman-trigger, #backrooms-trigger { width:58px; height:62px; border-radius:11px; }
-    #mascot-space-trigger img { width:36px; height:36px; }
-    #pacman-trigger img, #backrooms-trigger img { width:34px; height:34px; }
+    #home { padding:6px 10px 8px; }
+    #home-logo span { font-size:36px; }
+    #home-sub { margin-bottom:6px; font-size:13px; }
+    #btn-start { height:72px; font-size:24px; }
+    #btn-levels { margin-top:4px; padding:6px 28px; font-size:15px; }
+    #home-mode-row { margin-top:6px; gap:6px; }
+    #btn-daily, #btn-endless, #btn-boss, #btn-blitz { padding:6px 11px; font-size:12px; }
+    #home-level-tag { margin:5px 0 3px; padding:3px 14px; font-size:13px; }
+    #home-dock { margin-top:auto; gap:6px; padding:4px 6px; border-radius:15px; }
+    #mascot-space-trigger, #pacman-trigger, #backrooms-trigger { width:56px; height:58px; border-radius:11px; }
+    #mascot-space-trigger img { width:34px; height:34px; }
+    #pacman-trigger img, #backrooms-trigger img { width:32px; height:32px; }
     #mascot-space-trigger .trigger-label, #pacman-trigger .trigger-label,
     #backrooms-trigger .trigger-label { font-size:10px; }
   }
 
-  /* ---- 奶蛙空间（整页模式）---- */
+  /* ---- 奶蛙空间（3D 云养奶蛙小窝 · 整页模式）---- */
   #mascot-screen {
-    position:fixed; top:0; right:0; bottom:0; left:0; z-index:40;
-    background:linear-gradient(#e8f6d8 0%, #cdeec4 45%, #a8dcb8 100%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:16px; padding:64px 12px 24px; overflow-y:auto;
+    position:fixed; inset:0; z-index:40;
+    background:linear-gradient(180deg,#d6f2ff 0%, #e5f8df 52%, #b5e4be 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    gap:8px; padding:12px 12px 16px; overflow:hidden;
+    transition:background .35s ease;
   }
+  #mascot-screen.ms-theme-sakura { background:linear-gradient(180deg,#ffe4ef 0%, #ffd2e4 52%, #f4b6d2 100%); }
+  #mascot-screen.ms-theme-night  { background:linear-gradient(180deg,#0c132b 0%, #16224a 55%, #1c2e59 100%); }
+  #mascot-screen.ms-theme-party  { background:linear-gradient(180deg,#160b2e 0%, #2a1154 55%, #1e1848 100%); }
   #mascot-screen.hide { display:none; }
-  #mascot-back {
-    position:absolute; top:14px; left:14px; width:46px; height:40px; border:none; border-radius:12px;
-    background:rgba(255,255,255,.55); color:#3a7a44; font-size:22px; font-weight:900; cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
+
+  #mascot-top {
+    width:100%; max-width:460px; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; flex-shrink:0;
   }
-  #mascot-back:active { transform:scale(.92); }
-  .mascot-screen-title { font-size:24px; font-weight:900; color:#3a7a44; letter-spacing:4px; }
-  #mascot-screen #mascot-3d-container { width:min(88vw, 480px); height:min(88vw, 480px); }
-  #mascot-screen #mascot-space-img { width:130px; }
-  #mascot-screen #mascot-space-hint { color:#4a7a58; }
+  .ms-ic-btn {
+    width:40px; height:40px; border:1.5px solid rgba(255,255,255,.7); border-radius:13px;
+    background:rgba(255,255,255,.62); color:#2b6844; font-size:18px; font-weight:900;
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 4px 10px rgba(40,90,60,.14); transition:transform .12s, background .18s;
+    -webkit-tap-highlight-color:transparent; flex-shrink:0;
+  }
+  .ms-ic-btn svg { width:19px; height:19px; display:block; }
+  .ms-ic-btn:active { transform:scale(.92); }
+  .ms-ic-btn.on { background:#4caf50; color:#fff; border-color:transparent; }
+  .ms-theme-night .ms-ic-btn, .ms-theme-party .ms-ic-btn {
+    background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.25); color:#eef4ff;
+  }
+  .ms-theme-night .ms-ic-btn.on, .ms-theme-party .ms-ic-btn.on { background:#5c7cfa; color:#fff; border-color:transparent; }
+  .ms-top-acts { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+
+  .ms-center-hdr { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .mascot-screen-title { font-size:19px; font-weight:900; color:#2b6844; letter-spacing:2px; line-height:1.1; }
+  .ms-theme-sakura .mascot-screen-title { color:#9c3563; }
+  .ms-theme-night .mascot-screen-title, .ms-theme-party .mascot-screen-title { color:#fff; }
+
+  .ms-bond-pill {
+    display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
+    background:rgba(255,255,255,.72); border:1px solid rgba(255,140,170,.45);
+    font-size:11.5px; font-weight:900; color:#c93d6d;
+    box-shadow:0 2px 6px rgba(180,60,100,.12);
+  }
+  .ms-theme-night .ms-bond-pill, .ms-theme-party .ms-bond-pill {
+    background:rgba(255,255,255,.14); border-color:rgba(255,160,195,.35); color:#ffbcd4;
+  }
+  .ms-bond-bar { width:54px; height:6px; border-radius:999px; background:rgba(200,80,120,.18); overflow:hidden; }
+  #ms-bond-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#ff75a0,#ff477e); transition:width .3s ease; }
+
   @keyframes mascotIdle {
     0%,100% { transform:translateY(0) rotate(-2deg); }
     50% { transform:translateY(-6px) rotate(2deg); }
   }
-  /* 3D 容器：正方形画布，圆角，浅蓝渐变底（和首页天空呼应） */
+  /* 3D 舞台容器：自适应剩余高度，圆角精致边框 */
   #mascot-3d-container {
-    position:relative; width:min(340px, 74vw); height:min(340px, 74vw);
-    margin:0 auto; border-radius:12px; overflow:hidden;
+    position:relative; width:min(90vw, 430px); flex:1 1 0; max-height:min(54vh, 430px); min-height:140px;
+    margin:0 auto; border-radius:22px; overflow:hidden;
+    border:2px solid rgba(255,255,255,.78);
     background:linear-gradient(180deg,#bfeaff 0%,#e2f7ff 100%);
-    box-shadow:inset 0 2px 6px rgba(255,255,255,.6), 0 4px 12px rgba(60,110,60,.2);
+    box-shadow:0 12px 28px rgba(35,85,75,.18), inset 0 2px 6px rgba(255,255,255,.65);
   }
-  #mascot-3d-canvas { width:100%; height:100%; display:block; cursor:grab; }
+  .ms-theme-night #mascot-3d-container, .ms-theme-party #mascot-3d-container {
+    border-color:rgba(255,255,255,.24); box-shadow:0 14px 32px rgba(0,0,0,.45);
+  }
+  #mascot-3d-canvas { width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
   #mascot-3d-canvas:active { cursor:grabbing; }
+  /* 奶蛙俏皮气泡台词 */
+  #mascot-bubble {
+    position:absolute; top:12px; left:50%; transform:translate(-50%, -8px) scale(.92);
+    max-width:88%; padding:7px 14px; border-radius:16px;
+    background:rgba(255,255,255,.94); color:#27537a; font-size:13px; font-weight:800; line-height:1.35;
+    text-align:center; box-shadow:0 6px 16px rgba(30,60,110,.18);
+    border:1.5px solid rgba(130,190,240,.55);
+    opacity:0; pointer-events:none; z-index:4;
+    transition:opacity .22s ease, transform .28s cubic-bezier(.22,1.25,.36,1);
+  }
+  #mascot-bubble.show { opacity:1; transform:translate(-50%, 0) scale(1); }
+  .ms-heart-pop {
+    position:absolute; left:50%; top:42%; transform:translateX(-50%); pointer-events:none; z-index:5;
+    font-size:16px; font-weight:900; color:#ff4d7d;
+    text-shadow:0 2px 0 #fff, 0 4px 8px rgba(180,30,70,.3);
+    animation:msHeartFloat .95s ease-out forwards; white-space:nowrap;
+  }
+  @keyframes msHeartFloat {
+    0% { opacity:0; transform:translate(-50%, 10px) scale(.7); }
+    22% { opacity:1; transform:translate(-50%, -8px) scale(1.18); }
+    100% { opacity:0; transform:translate(-50%, -52px) scale(.96); }
+  }
   #mascot-3d-loading {
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
     color:#2b7fb8; font-weight:800; font-size:15px; pointer-events:none;
   }
-  /* 奶蛙空间 3D 模型独立进度条：和游戏开头的全局加载条分开，
-     只在这个弹窗里显示 GLB 下载进度 */
   #mascot-3d-progress {
     position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
     width:200px; display:none; pointer-events:none;
@@ -1367,37 +1433,91 @@
   }
   #mascot-3d-progress-fill {
     height:100%; width:0%; border-radius:999px;
-    background:linear-gradient(90deg,#7ed957,#4cb847);
-    transition:width .2s ease;
+    background:linear-gradient(90deg,#7ed957,#4cb847); transition:width .2s ease;
   }
-  #mascot-3d-progress-pct {
-    margin-top:6px; text-align:center; font-size:13px; font-weight:700; color:#2b7fb8;
-  }
-  /* GLB 下载完成：隐藏进度条和 loading 文字 */
+  #mascot-3d-progress-pct { margin-top:6px; text-align:center; font-size:13px; font-weight:700; color:#2b7fb8; }
   #mascot-screen.mascot-glb-loaded #mascot-3d-progress,
   #mascot-screen.mascot-glb-loaded #mascot-3d-loading { display:none; }
-  /* 3D 就绪后隐藏 2D 立绘和 loading；失败时显示 img 作为兜底 */
+  #mascot-screen.mascot-3d-loading #mascot-space-img,
   #mascot-screen.mascot-3d-ready #mascot-space-img,
   #mascot-screen.mascot-3d-ready #mascot-3d-loading { display:none; }
   #mascot-space-img {
-    display:block; width:min(340px, 74vw); height:auto; margin:0 auto;
+    display:block; width:120px; height:auto; margin:0 auto;
     filter:drop-shadow(0 8px 18px rgba(60,110,60,.4));
   }
-  #mascot-space-hint {
-    text-align:center; color:#7a6a4a; font-size:14px; font-weight:700; margin-top:18px;
+
+  /* 场景 & 配饰切换条 */
+  .ms-dock-card {
+    width:min(94vw, 440px); padding:8px 10px; border-radius:18px; flex-shrink:0;
+    background:rgba(255,255,255,.68); border:1.5px solid rgba(255,255,255,.85);
+    box-shadow:0 6px 16px rgba(40,80,70,.12);
+    display:flex; flex-direction:column; gap:7px;
+  }
+  .ms-theme-night .ms-dock-card, .ms-theme-party .ms-dock-card {
+    background:rgba(255,255,255,.11); border-color:rgba(255,255,255,.2);
+  }
+  .ms-row {
+    display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:1px;
+  }
+  .ms-row::-webkit-scrollbar { display:none; }
+  .ms-row-lbl { font-size:11px; font-weight:900; color:#4f7a60; flex-shrink:0; min-width:30px; }
+  .ms-theme-sakura .ms-row-lbl { color:#a0436f; }
+  .ms-theme-night .ms-row-lbl, .ms-theme-party .ms-row-lbl { color:#b9c8f0; }
+  .ms-chip {
+    border:1.5px solid rgba(100,160,120,.3); border-radius:999px;
+    background:rgba(255,255,255,.82); color:#2e5d45; font:inherit;
+    font-size:12px; font-weight:800; padding:4px 10px; cursor:pointer;
+    white-space:nowrap; flex-shrink:0; transition:transform .1s, background .15s, color .15s;
+  }
+  .ms-chip:active { transform:scale(.94); }
+  .ms-chip.on {
+    background:linear-gradient(180deg,#64cf7c,#3ca856); color:#fff; border-color:transparent;
+    box-shadow:0 3px 8px rgba(55,155,80,.28);
+  }
+  .ms-chip.locked { opacity:.58; }
+  .ms-theme-night .ms-chip, .ms-theme-party .ms-chip {
+    background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#e6eeff;
+  }
+  .ms-theme-night .ms-chip.on, .ms-theme-party .ms-chip.on {
+    background:linear-gradient(180deg,#7a8cff,#4c5ee8); color:#fff;
+  }
+
+  /* 底部 4 个互动主按钮 */
+  #mascot-actions {
+    width:min(94vw, 440px); display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; flex-shrink:0;
+  }
+  .ms-act-btn {
+    border:none; border-radius:16px; padding:9px 4px 8px; cursor:pointer; font:inherit;
+    color:#fff; font-weight:900; font-size:12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    text-shadow:0 1.5px 2px rgba(40,30,20,.32); transition:transform .1s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ms-act-btn i { font-style:normal; font-size:20px; line-height:1; }
+  .ms-act-btn:active { transform:scale(.93); }
+  .ms-act-pet     { background:linear-gradient(180deg,#ff8fb5,#eb5489); box-shadow:0 4px 0 #b82d5e, inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .ms-act-feed    { background:linear-gradient(180deg,#7bc6ff,#3e91e8); box-shadow:0 4px 0 #2362ad, inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .ms-act-dance   { background:linear-gradient(180deg,#ffc55c,#f28c24); box-shadow:0 4px 0 #bd600a, inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .ms-act-fortune { background:linear-gradient(180deg,#8de068,#4eb543); box-shadow:0 4px 0 #2e8027, inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .ms-act-fortune.done { filter:saturate(.78); }
+
+  /* 拍立得合影预览弹窗 */
+  #mascot-photo-img {
+    display:block; width:100%; max-width:300px; margin:8px auto 0;
+    border-radius:12px; box-shadow:0 10px 26px rgba(25,40,70,.24);
   }
   /* 开始按钮：手绘 blob 图（naiwa/start/start_btn.webp）铺底，文字叠在图上。
      blob 自带立体感 —— 原渐变/圆角/box-shadow 全去掉，投影用 drop-shadow
      跟随 blob 形状；宽高比贴图（2.15:1），pulse/active 反馈保留。 */
   #btn-start {
     position:relative; z-index:2; border:none; cursor:pointer; font-family:"Yuanti SC","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    width:64vw; max-width:280px; height:130px; padding:0;
+    width:min(62vw, 260px); height:clamp(84px, 13.5vh, 118px); padding:0; flex-shrink:0;
     background:none; box-shadow:none;
     display:flex; align-items:center; justify-content:center;
-    font-size:32px; font-weight:800; color:#fff7e8; letter-spacing:4px;
+    font-size:clamp(26px, 4.2vh, 32px); font-weight:800; color:#fff7e8; letter-spacing:4px;
     -webkit-text-stroke:2px #b85c12; paint-order:stroke fill;
     text-shadow:0 3px 0 #e08a1e, 0 6px 10px rgba(120,60,0,.35);
-    animation:startPulse 1.4s ease-in-out infinite;
+    animation:startPulse 1.6s ease-in-out infinite;
     transition:transform .1s;
   }
   #btn-start .btn-face {
@@ -1410,9 +1530,9 @@
   @keyframes startPulse { 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.05);} }
   /* 「选择关卡」次级按钮：比开始游戏小一号，颜色也让位（蓝色系） */
   #btn-levels {
-    z-index:2; margin-top:12px; border:none; cursor:pointer; font-family:inherit;
-    font-size:19px; font-weight:900; color:#fff; letter-spacing:3px;
-    padding:11px 40px; border-radius:999px;
+    z-index:2; margin-top:clamp(6px, 1.3vh, 12px); border:none; cursor:pointer; font-family:inherit;
+    font-size:clamp(16px, 2.5vh, 19px); font-weight:900; color:#fff; letter-spacing:3px;
+    padding:clamp(8px, 1.3vh, 11px) 38px; border-radius:999px; flex-shrink:0;
     background:linear-gradient(#7db4f2,#5793e0);
     box-shadow:0 5px 0 #35609f, inset 0 2px 3px rgba(255,255,255,.55), 0 8px 16px rgba(50,90,160,.3);
     text-shadow:0 2px 3px rgba(40,80,150,.45);
@@ -2871,20 +2991,73 @@ try{
   <button class="panel-close" data-close="wp-view-overlay">✕</button>
 </div>
 
-<!-- 奶蛙空间：整页模式（隐藏首页进入）-->
+<!-- 奶蛙空间：3D 云养奶蛙小窝（隐藏首页进入）-->
 <div id="mascot-screen" class="hide">
-  <button id="mascot-back" onclick="closeMascotSpace()" title="返回">‹</button>
-  <div class="mascot-screen-title" data-i18n="mascot_space">奶蛙空间</div>
-  <div id="mascot-3d-container">
-      <canvas id="mascot-3d-canvas"></canvas>
-      <div id="mascot-3d-loading" data-i18n="mascot_3d_loading">3D 加载中...</div>
-      <div id="mascot-3d-progress">
-        <div id="mascot-3d-progress-bar"><div id="mascot-3d-progress-fill"></div></div>
-        <div id="mascot-3d-progress-pct">0%</div>
+  <div id="mascot-top">
+    <button id="mascot-back" class="ms-ic-btn" onclick="closeMascotSpace()" title="返回">‹</button>
+    <div class="ms-center-hdr">
+      <div class="mascot-screen-title" data-i18n="mascot_space">奶蛙空间</div>
+      <div class="ms-bond-pill">
+        <span id="ms-bond-lv">Lv.1 ♥</span>
+        <span class="ms-bond-bar"><span id="ms-bond-fill"></span></span>
+        <span id="ms-bond-num">0/50</span>
       </div>
     </div>
+    <div class="ms-top-acts">
+      <button type="button" class="ms-ic-btn on" id="ms-rot-btn" onclick="toggleMascotRotate()" title="自动旋转" data-i18n-title="ms_autorot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button type="button" class="ms-ic-btn" onclick="resetMascotView()" title="复位视角" data-i18n-title="ms_reset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
+      </button>
+      <button type="button" class="ms-ic-btn" id="ms-photo-btn" onclick="takeMascotPhoto()" title="拍立得合影" data-i18n-title="ms_photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mascot-3d-container">
+    <canvas id="mascot-3d-canvas"></canvas>
+    <div id="mascot-bubble"></div>
+    <div id="mascot-3d-loading" data-i18n="mascot_3d_loading">3D 加载中...</div>
+    <div id="mascot-3d-progress">
+      <div id="mascot-3d-progress-bar"><div id="mascot-3d-progress-fill"></div></div>
+      <div id="mascot-3d-progress-pct">0%</div>
+    </div>
+  </div>
   <img id="mascot-space-img" src="naiwa/start/start_bj.webp" alt="" draggable="false">
-  <div id="mascot-space-hint" data-i18n="mascot_space_hint">这里是奶蛙的小空间，更多互动 coming soon~</div>
+
+  <div class="ms-dock-card">
+    <div class="ms-row">
+      <span class="ms-row-lbl" data-i18n="ms_scene">场景</span>
+      <div id="ms-themes" style="display:flex;gap:6px;"></div>
+    </div>
+    <div class="ms-row">
+      <span class="ms-row-lbl" data-i18n="ms_hats">配饰</span>
+      <div id="ms-hats" style="display:flex;gap:6px;"></div>
+    </div>
+  </div>
+
+  <div id="mascot-actions">
+    <button type="button" class="ms-act-btn ms-act-pet" onclick="mascotInteract('pet')"><i>🤚</i><span data-i18n="ms_pet">摸摸头</span></button>
+    <button type="button" class="ms-act-btn ms-act-feed" onclick="mascotInteract('feed')"><i>🥛</i><span data-i18n="ms_feed">喂牛奶</span></button>
+    <button type="button" class="ms-act-btn ms-act-dance" onclick="mascotInteract('dance')"><i>🎵</i><span data-i18n="ms_dance">跳舞</span></button>
+    <button type="button" class="ms-act-btn ms-act-fortune" id="ms-fortune-btn" onclick="mascotFortune()"><i>🧧</i><span data-i18n="ms_fortune">今日运势</span></button>
+  </div>
+</div>
+
+<!-- 奶蛙拍立得合影弹窗 -->
+<div class="overlay" id="mascot-photo-overlay">
+  <div class="panel">
+    <div class="panel-title"><span data-i18n="ms_photo_title">拍立得合影</span></div>
+    <button class="panel-close" data-close="mascot-photo-overlay">✕</button>
+    <img id="mascot-photo-img" alt="" draggable="false">
+    <div class="share-hint" data-i18n="ms_photo_hint">长按图片保存或分享给好友</div>
+    <div class="panel-btns" style="margin-top:10px;">
+      <button class="btn btn-green" onclick="downloadMascotPhoto()" data-i18n="ms_photo_dl">保存照片</button>
+      <button class="btn btn-blue" data-close="mascot-photo-overlay" data-i18n="close">关闭</button>
+    </div>
+  </div>
 </div>
 
 <!-- 吃豆人小游戏：整页模式（隐藏首页进入），吃光豆子获胜，奖励道具 -->
@@ -4800,9 +4973,16 @@ const I18N = {
     fanqun:'粉丝群', fanqun_hint:'长按二维码识别加入',
     zanshang:'赞赏', zanshang_hint:'你小小的鼓励是我大大的动力',
     wallpapers:'壁纸', wp_hint_grid:'点击查看大图', wp_hint_view:'长按图片保存到相册，设为壁纸',
-    mascot_space:'奶蛙空间', mascot_space_hint:'这里是奶蛙的小空间，更多互动 coming soon~',
+    mascot_space:'奶蛙空间', mascot_space_hint:'拖拽旋转 · 捏合缩放 · 点奶蛙互动',
     mascot_3d_loading:'3D 加载中...',
     mascot_3d_error:'3D 加载失败，请重试',
+    ms_scene:'场景', ms_hats:'配饰', ms_autorot:'自动旋转', ms_reset:'复位视角', ms_photo:'拍立得合影',
+    ms_pet:'摸摸头', ms_feed:'喂牛奶', ms_dance:'跳舞', ms_fortune:'今日运势', ms_fortune_done:'今日已签',
+    ms_th_sunny:'☀️ 晴空', ms_th_sakura:'🌸 樱花', ms_th_night:'🌙 星空', ms_th_party:'🪩 派对',
+    ms_hat_none:'无', ms_hat_crown:'👑 皇冠', ms_hat_bow:'🎀 蝴蝶结', ms_hat_halo:'😇 光环', ms_hat_tophat:'🎩 礼帽', ms_hat_shades:'🕶️ 墨镜',
+    ms_lock_bow:'亲密度 Lv.2 或累计 6★ 解锁', ms_lock_halo:'累计收集 15★ 解锁', ms_lock_tophat:'累计收集 30★ 解锁', ms_lock_shades:'击败 1 位 Boss 或亲密度 Lv.4 解锁',
+    ms_lvup:'奶蛙亲密度升至 Lv.{n}！', ms_fortune_reward:'今日签运已收下！亲密度 +25，小锤 +1',
+    ms_photo_title:'拍立得合影', ms_photo_hint:'长按图片保存或分享给好友', ms_photo_dl:'保存照片', ms_photo_wait:'3D 还在加载中，稍等一下哦',
     rock_hard:'石头太硬了，砸不动！在它旁边消除试试',
     tile_locked:'它被锁住啦，消除它旁边的棋子解开它',
     curse_hit:'深渊侵蚀！一枚棋子被冰封了',
@@ -4953,9 +5133,16 @@ const I18N = {
     fanqun:'Fan Club', fanqun_hint:'Long-press the QR code to join',
     zanshang:'Donate', zanshang_hint:'Your little encouragement is my big motivation',
     wallpapers:'Wallpapers', wp_hint_grid:'Tap to view full size', wp_hint_view:'Long-press the image to save & set as wallpaper',
-    mascot_space:'Naiwa Space', mascot_space_hint:'A little corner for the Milk Frog. More interactions coming soon~',
+    mascot_space:'Naiwa Space', mascot_space_hint:'Drag to rotate · Pinch to zoom · Tap to play',
     mascot_3d_loading:'Loading 3D...',
     mascot_3d_error:'3D failed to load, please retry',
+    ms_scene:'Scene', ms_hats:'Style', ms_autorot:'Auto Rotate', ms_reset:'Reset View', ms_photo:'Polaroid',
+    ms_pet:'Pet', ms_feed:'Milk', ms_dance:'Dance', ms_fortune:'Fortune', ms_fortune_done:'Drawn ✓',
+    ms_th_sunny:'☀️ Sunny', ms_th_sakura:'🌸 Sakura', ms_th_night:'🌙 Night', ms_th_party:'🪩 Party',
+    ms_hat_none:'None', ms_hat_crown:'👑 Crown', ms_hat_bow:'🎀 Bow', ms_hat_halo:'😇 Halo', ms_hat_tophat:'🎩 Top Hat', ms_hat_shades:'🕶️ Shades',
+    ms_lock_bow:'Unlock at Lv.2 Bond or 6★', ms_lock_halo:'Unlock at 15 total ★', ms_lock_tophat:'Unlock at 30 total ★', ms_lock_shades:'Defeat 1 Boss or reach Lv.4 Bond',
+    ms_lvup:'Naiwa Bond reached Lv.{n}!', ms_fortune_reward:'Daily Fortune claimed! +25 ♥ & Hammer +1',
+    ms_photo_title:'Naiwa Polaroid', ms_photo_hint:'Long-press image to save or share', ms_photo_dl:'Download Photo', ms_photo_wait:'3D is still loading, hang on!',
     rock_hard:'The rock is too hard! Clear tiles next to it instead',
     tile_locked:'It is locked! Clear tiles next to it to unlock it',
     curse_hit:'The abyss spreads! A tile has been frozen',
@@ -5525,13 +5712,15 @@ function addScore(n){
 /* ---------- 独立按需 FX Canvas（激光炮 / 闪电链 / 抛物线飞弹 / 星尘） ----------
    只在有特效播放时启动 rAF，播完自动停帧（零空闲耗电），完全不碰 DOM 棋子定位。 */
 const FXCanvas = (function(){
-  let cv, ctx, w = 0, h = 0, dpr = 1, raf = 0, lastT = 0;
+  let cv, ctx, w = 0, h = 0, dpr = 1, raf = 0, lastT = 0, dirty = true;
   const orbs = [], beams = [], arcs = [], sparks = [];
+  window.addEventListener('resize', () => { dirty = true; }, { passive: true });
   function ensure(){
-    if(!cv){ cv = document.getElementById('fx-cv'); if(!cv) return false; ctx = cv.getContext('2d'); }
-    const nw = window.innerWidth, nh = window.innerHeight, nd = Math.min(window.devicePixelRatio || 1, 2);
-    if(nw !== w || nh !== h || nd !== dpr){
-      w = nw; h = nh; dpr = nd;
+    if(!cv){ cv = document.getElementById('fx-cv'); if(!cv) return false; ctx = cv.getContext('2d'); dirty = true; }
+    if(dirty){
+      dirty = false;
+      w = window.innerWidth; h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cv.width = Math.max(1, Math.round(w * dpr));
       cv.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -7235,35 +7424,39 @@ async function clearSet(hit, combo, info){
   buzz(topTier===2 ? [14,26,14] : topTier===1 ? 26 : (combo > 1 ? 22 : 12));
   if(topTier === 2 || (topTier === 1 && combo >= 3)) screenFlash();
   boardRipple(topTier);
-  // 收集目标（生成格没消掉，不计收集进度）+ 抛物线飞弹动效（目标收集 / Boss 能量弹）
+  // 收集目标（生成格没消掉，不计收集进度）+ 抛物线飞弹动效（一次读取 rect 缓存，零循环强制重排）
   let flySent = 0;
-  const bossImgEl = gameMode === 'boss' ? document.getElementById('boss-img') : null;
+  const canFly = settings.anim && (gameMode === 'boss' || gameMode !== 'blitz');
+  const boardRect = canFly ? boardEl.getBoundingClientRect() : null;
+  const bossImgEl = (canFly && gameMode === 'boss') ? document.getElementById('boss-img') : null;
   const bossRect = bossImgEl ? bossImgEl.getBoundingClientRect() : null;
+  const goalRects = (canFly && gameMode !== 'boss' && gameMode !== 'blitz')
+    ? goals.map((_, gi) => {
+        const gn = document.querySelector('#goals .goal-item[data-gidx="' + gi + '"]');
+        return gn ? gn.getBoundingClientRect() : null;
+      })
+    : null;
   hit.forEach(i=>{
     if(spawnIdx.has(i)) return;
     const r=(i/COLS)|0, c=i%COLS, t=board[r][c];
     if(!t) return;
     const tCol = (TYPES[t.type] || {}).color || '#ffd54d';
-    if(gameMode === 'boss' && bossRect && settings.anim && flySent < 6){
+    if(gameMode === 'boss' && bossRect && boardRect && flySent < 6){
       flySent++;
-      const src = tileCenterScreen(r, c);
-      FXCanvas.fly(src.x, src.y, bossRect.left + bossRect.width/2, bossRect.top + bossRect.height/2, tCol);
+      const p = pos(r, c);
+      FXCanvas.fly(boardRect.left + p.x + cell/2, boardRect.top + p.y + cell/2, bossRect.left + bossRect.width/2, bossRect.top + bossRect.height/2, tCol);
     }
     const gi = goals.findIndex(g=>g.type===t.type);
     const gl = gi >= 0 ? goals[gi] : null;
     if(gl && gl.got<gl.need){
       gl.got++;
-      if(gameMode !== 'boss' && gameMode !== 'blitz' && settings.anim && flySent < 8){
+      if(goalRects && boardRect && goalRects[gi] && flySent < 8){
         flySent++;
-        const src = tileCenterScreen(r, c);
-        const goalNode = document.querySelector('#goals .goal-item[data-gidx="' + gi + '"]');
-        if(goalNode){
-          const gr = goalNode.getBoundingClientRect();
-          FXCanvas.fly(src.x, src.y, gr.left + gr.width/2, gr.top + gr.height/2, tCol, () => {
-            const curNode = document.querySelector('#goals .goal-item[data-gidx="' + gi + '"]');
-            if(curNode){ curNode.classList.remove('hit-pop'); void curNode.offsetWidth; curNode.classList.add('hit-pop'); }
-          });
-        }
+        const p = pos(r, c), gr = goalRects[gi];
+        FXCanvas.fly(boardRect.left + p.x + cell/2, boardRect.top + p.y + cell/2, gr.left + gr.width/2, gr.top + gr.height/2, tCol, () => {
+          const curNode = document.querySelector('#goals .goal-item[data-gidx="' + gi + '"]');
+          if(curNode){ curNode.classList.remove('hit-pop'); void curNode.offsetWidth; curNode.classList.add('hit-pop'); }
+        });
       }
     }
   });
@@ -8595,6 +8788,7 @@ async function resolveBoard(){
     }
     combo++;
     busy = true;
+    boardEl.classList.add('is-busy');
     /* 特殊棋子连锁扩展：被波及的条纹/彩球把整行/列/全场同色并入消除集合，
        并能连锁点燃别的特殊棋子（循环到不再增长）。 */
     expandSpecials(info.hit, info.tier);
@@ -8652,6 +8846,7 @@ async function resolveBoard(){
     await dropAndFill(combo);
   }
   busy = false;
+  boardEl.classList.remove('is-busy');
   setBoardFever(0);
   if(!findMove()){ toast(T('auto_shuffle')); shuffleBoard(true); }
   scheduleHint();
@@ -9291,6 +9486,7 @@ function startLevelCore(def){
   document.body.style.setProperty('--theme-color', def.themeColor || '#4a90d9');
   ensureNightStars();
   document.querySelectorAll('.overlay.show').forEach(o=>closeOverlay(o.id));
+  document.body.classList.remove('on-home');
   $('#home').classList.add('hide');
   refreshHome();
   restart();
@@ -10058,7 +10254,7 @@ function ensureMascot3d(cb, warm){
   if(__mascotLoading) return;
   __mascotLoading = true;
   const s = document.createElement('script');
-  s.src = 'mascot3d.bundle.js';
+  s.src = 'mascot3d.bundle.js?v=3';
   s.onload = function(){
     __mascotLoading = false;
     (window.__mascotCbs || []).splice(0).forEach(function(f){ try{ f(); }catch(e){} });
@@ -10070,12 +10266,353 @@ function ensureMascot3d(cb, warm){
   };
   document.head.appendChild(s);
 }
+/* ---------- 奶蛙空间：互动养成 / 场景换装 / 每日运势 / 拍立得合影 ---------- */
+const MASCOT_KEY = 'naiwa-xxl-mascot-v1';
+const mascotState = { exp:0, lv:1, theme:'sunny', hat:'crown', lastFortuneDay:'', lastFortuneIdx:0 };
+let mascotAutoRot = true, mascotBubbleTimer = null, mascotLastLine = '', mascotPhotoDataUrl = '';
+
+const MASCOT_THEMES = [
+  { id:'sunny',  label:'ms_th_sunny' },
+  { id:'sakura', label:'ms_th_sakura' },
+  { id:'night',  label:'ms_th_night' },
+  { id:'party',  label:'ms_th_party' },
+];
+function mascotTotalStars(){
+  let n = 0;
+  LEVELS.forEach(l => { n += starsOf(l.no); });
+  return n;
+}
+const MASCOT_HATS = [
+  { id:'none',   label:'ms_hat_none',   ok:()=>true },
+  { id:'crown',  label:'ms_hat_crown',  ok:()=>true },
+  { id:'bow',    label:'ms_hat_bow',    ok:()=>mascotState.lv >= 2 || mascotTotalStars() >= 6,  lock:'ms_lock_bow' },
+  { id:'halo',   label:'ms_hat_halo',   ok:()=>mascotTotalStars() >= 15,                        lock:'ms_lock_halo' },
+  { id:'tophat', label:'ms_hat_tophat', ok:()=>mascotTotalStars() >= 30,                        lock:'ms_lock_tophat' },
+  { id:'shades', label:'ms_hat_shades', ok:()=>(save.bossBest || 0) >= 1 || mascotState.lv >= 4, lock:'ms_lock_shades' },
+];
+const MASCOT_FORTUNES = {
+  zh: [
+    '【大吉】今日宜凑五连彩球，连击停不下来！',
+    '【上上签】王炸双特殊随时降临，稳过难关！',
+    '【吉】奶蛙为你护法，今天步数刚刚好够用~',
+    '【大吉】幸运值拉满！试一局 Boss 挑战吧！',
+    '【中吉】喝口牛奶深呼吸，一步逆转绝境！',
+    '【超吉】今天手气烫手，60秒极速必破纪录！',
+  ],
+  en: [
+    '[Great Luck] 5-match rainbows are calling your name today!',
+    '[Top Fortune] Double special combos incoming!',
+    '[Lucky] Naiwa blesses your board — every move counts!',
+    '[Super Luck] Time to challenge a Boss and win big!',
+    '[Good Vibes] Sip some milk, plan one step ahead!',
+    '[On Fire] Perfect day to break your 60s Blitz record!',
+  ],
+};
+function loadMascotState(){
+  try{
+    const raw = localStorage.getItem(MASCOT_KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(!o || typeof o !== 'object') return;
+    if(typeof o.exp === 'number' && o.exp >= 0) mascotState.exp = o.exp;
+    if(typeof o.lv === 'number' && o.lv >= 1) mascotState.lv = Math.min(10, o.lv);
+    if(MASCOT_THEMES.some(x => x.id === o.theme)) mascotState.theme = o.theme;
+    if(MASCOT_HATS.some(x => x.id === o.hat)) mascotState.hat = o.hat;
+    if(typeof o.lastFortuneDay === 'string') mascotState.lastFortuneDay = o.lastFortuneDay;
+    if(typeof o.lastFortuneIdx === 'number') mascotState.lastFortuneIdx = o.lastFortuneIdx;
+  }catch(e){}
+}
+function saveMascotState(){
+  try{ localStorage.setItem(MASCOT_KEY, JSON.stringify(mascotState)); }catch(e){}
+}
+function mascotNeedExp(lv){ return 50 + (lv - 1) * 35; }
+
+function mascotSay(text, holdMs){
+  const el = $('#mascot-bubble');
+  if(!el) return;
+  mascotLastLine = text;
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(mascotBubbleTimer);
+  mascotBubbleTimer = setTimeout(() => el.classList.remove('show'), holdMs || 3200);
+}
+function spawnMascotHeart(pts){
+  const box = $('#mascot-3d-container');
+  if(!box || !settings.anim) return;
+  const d = document.createElement('div');
+  d.className = 'ms-heart-pop';
+  d.textContent = '+' + pts + ' ♥';
+  box.appendChild(d);
+  setTimeout(() => { if(d.parentNode) d.parentNode.removeChild(d); }, 980);
+}
+function addMascotExp(pts){
+  if(pts <= 0) return;
+  spawnMascotHeart(pts);
+  if(mascotState.lv < 10){
+    mascotState.exp += pts;
+    let leveled = false;
+    while(mascotState.lv < 10 && mascotState.exp >= mascotNeedExp(mascotState.lv)){
+      mascotState.exp -= mascotNeedExp(mascotState.lv);
+      mascotState.lv++;
+      leveled = true;
+    }
+    if(mascotState.lv >= 10) mascotState.exp = mascotNeedExp(10);
+    if(leveled){
+      toast(T('ms_lvup', { n: mascotState.lv }));
+      launchConfetti(2);
+      if(settings.sfx){ webaudioSfx(523, 0.14, 'triangle', 0.34, 659, 0); webaudioSfx(659, 0.14, 'triangle', 0.34, 784, 0.12); webaudioSfx(784, 0.24, 'sine', 0.38, 1046, 0.24); }
+    }
+  }
+  saveMascotState();
+  renderMascotUI();
+}
+function pickMascotLine(kind){
+  const stars = mascotTotalStars();
+  const zh = lang !== 'en';
+  const lines = {
+    greet: zh ? [
+      stars > 0 ? '欢迎回来！你已经攒了 ' + stars + ' 颗星啦！' : '欢迎来到我的小空间！摸摸我试试~',
+      '今天也要开开心心消消乐呀 🐸',
+      '试试换个星空场景或者给我戴个配饰吧！',
+    ] : [
+      stars > 0 ? 'Welcome back! You already have ' + stars + ' stars!' : 'Welcome to my cozy room! Tap or pet me~',
+      'Ready for some sweet combos today? 🐸',
+      'Try switching my scene or giving me a cool hat!',
+    ],
+    pet: zh ? [
+      '呼噜呼噜～好舒服呀！',
+      '再摸两下我就要变成小太阳啦 💛',
+      stars >= 30 ? '有你在，' + stars + ' 颗星都不够我炫耀的！' : '最喜欢和你一起玩了！',
+    ] : [
+      'Hehe~ That feels super cozy!',
+      'Keep petting and I might glow like a star 💛',
+      'You are the best match-3 buddy ever!',
+    ],
+    feed: zh ? [
+      '咕噜咕噜～香甜牛奶最好喝了！',
+      '干杯！喝完奶力气涨满，再去打 Boss！',
+      '嘴角沾到奶泡了吗？嘿嘿~',
+    ] : [
+      'Gulp gulp~ Fresh milk is the best!',
+      'Full power restored! Bring on the Boss!',
+      'Got a milk mustache? Hehe~',
+    ],
+    dance: zh ? [
+      '看我的招牌奶蛙霹雳舞！🎵',
+      '左三圈右三圈，好运马上来！',
+      '切个派对场景看我跳更有感觉！',
+    ] : [
+      'Check out my signature frog groove! 🎵',
+      'Spin left, hop right — lucky combos tonight!',
+      'Switch to Party scene for full disco vibes!',
+    ],
+    poke: zh ? [
+      '哇！别戳肚子，会痒的！',
+      '再戳我就要变回奶蛋滚走了哦！',
+      '嘿嘿，被你发现我在发呆啦~',
+    ] : [
+      'Whoa! Hey, that tickles!',
+      'Poke me again and I might roll away!',
+      'Hehe, caught me daydreaming~',
+    ],
+  };
+  const pool = lines[kind] || lines.greet;
+  return pool[(Math.random() * pool.length) | 0];
+}
+function playMascotSfx(kind){
+  if(!settings.sfx) return;
+  initAudio();
+  if(kind === 'pet'){
+    webaudioSfx(587, 0.12, 'sine', 0.28, 784, 0);
+    webaudioSfx(784, 0.16, 'triangle', 0.28, 988, 0.09);
+  } else if(kind === 'feed'){
+    webaudioSfx(360, 0.11, 'sine', 0.3, 620, 0);
+    webaudioSfx(520, 0.12, 'sine', 0.3, 880, 0.15);
+    webaudioSfx(880, 0.2, 'triangle', 0.32, 1175, 0.38);
+  } else if(kind === 'dance'){
+    const notes = [523, 659, 784, 659, 880, 784, 659, 1046];
+    notes.forEach((f, idx) => webaudioSfx(f, 0.13, 'square', 0.16, null, idx * 0.14));
+  } else {
+    webaudioSfx(420, 0.14, 'triangle', 0.3, 740, 0);
+  }
+}
+function renderMascotUI(){
+  const scr = $('#mascot-screen');
+  if(!scr) return;
+  ['sunny','sakura','night','party'].forEach(k => scr.classList.toggle('ms-theme-' + k, mascotState.theme === k));
+  const need = mascotNeedExp(mascotState.lv);
+  const lvEl = $('#ms-bond-lv'), flEl = $('#ms-bond-fill'), numEl = $('#ms-bond-num');
+  if(lvEl) lvEl.textContent = 'Lv.' + mascotState.lv + ' ♥';
+  if(flEl) flEl.style.width = (mascotState.lv >= 10 ? 100 : Math.min(100, Math.round(mascotState.exp / need * 100))) + '%';
+  if(numEl) numEl.textContent = mascotState.lv >= 10 ? 'MAX' : (mascotState.exp + '/' + need);
+
+  const thWrap = $('#ms-themes');
+  if(thWrap){
+    thWrap.innerHTML = '';
+    MASCOT_THEMES.forEach(th => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ms-chip' + (mascotState.theme === th.id ? ' on' : '');
+      b.textContent = T(th.label);
+      b.addEventListener('click', () => selectMascotTheme(th.id));
+      thWrap.appendChild(b);
+    });
+  }
+  const hatWrap = $('#ms-hats');
+  if(hatWrap){
+    hatWrap.innerHTML = '';
+    MASCOT_HATS.forEach(h => {
+      const unlocked = h.ok();
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ms-chip' + (mascotState.hat === h.id ? ' on' : '') + (unlocked ? '' : ' locked');
+      b.textContent = (unlocked ? '' : '🔒 ') + T(h.label);
+      b.addEventListener('click', () => selectMascotHat(h.id));
+      hatWrap.appendChild(b);
+    });
+  }
+  const fBtn = $('#ms-fortune-btn');
+  if(fBtn){
+    const done = mascotState.lastFortuneDay === todayStr();
+    fBtn.classList.toggle('done', done);
+    const sp = fBtn.querySelector('span');
+    if(sp) sp.textContent = T(done ? 'ms_fortune_done' : 'ms_fortune');
+  }
+}
+function selectMascotTheme(id){
+  SFX.click();
+  mascotState.theme = id;
+  saveMascotState();
+  renderMascotUI();
+  if(window.Mascot3D) window.Mascot3D.setTheme(id);
+}
+function selectMascotHat(id){
+  const item = MASCOT_HATS.find(x => x.id === id);
+  if(!item) return;
+  if(!item.ok()){ SFX.invalid(); toast(T(item.lock)); return; }
+  SFX.click();
+  mascotState.hat = id;
+  saveMascotState();
+  renderMascotUI();
+  if(window.Mascot3D){ window.Mascot3D.setHat(id); window.Mascot3D.action('pet'); }
+}
+function mascotInteract(kind){
+  playMascotSfx(kind);
+  buzz(kind === 'dance' ? [12,24,12] : 12);
+  ensureMascot3d(function(){ if(window.Mascot3D) window.Mascot3D.action(kind); });
+  const pts = kind === 'dance' ? 15 : kind === 'feed' ? 12 : kind === 'pet' ? 8 : 5;
+  addMascotExp(pts);
+  mascotSay(pickMascotLine(kind), kind === 'dance' ? 3400 : 2800);
+}
+window.__onMascotPoke = function(){
+  playMascotSfx('poke');
+  buzz(10);
+  addMascotExp(5);
+  mascotSay(pickMascotLine('poke'), 2600);
+};
+function mascotFortune(){
+  const today = todayStr();
+  const list = MASCOT_FORTUNES[lang === 'en' ? 'en' : 'zh'];
+  if(mascotState.lastFortuneDay === today){
+    SFX.click();
+    if(window.Mascot3D) window.Mascot3D.action('pet');
+    mascotSay(list[mascotState.lastFortuneIdx % list.length], 4200);
+    return;
+  }
+  const idx = (Math.random() * list.length) | 0;
+  mascotState.lastFortuneDay = today;
+  mascotState.lastFortuneIdx = idx;
+  saveMascotState();
+  boosters.hammer++; renderHud();
+  playMascotSfx('dance');
+  if(window.Mascot3D) window.Mascot3D.action('dance');
+  addMascotExp(25);
+  mascotSay(list[idx], 4800);
+  toast(T('ms_fortune_reward'));
+}
+function toggleMascotRotate(){
+  SFX.click();
+  mascotAutoRot = !mascotAutoRot;
+  const b = $('#ms-rot-btn');
+  if(b) b.classList.toggle('on', mascotAutoRot);
+  if(window.Mascot3D) window.Mascot3D.setAutoRotate(mascotAutoRot);
+}
+function resetMascotView(){
+  SFX.click();
+  if(window.Mascot3D) window.Mascot3D.resetView();
+}
+function takeMascotPhoto(){
+  SFX.click();
+  if(!window.Mascot3D || !window.Mascot3D.capture){
+    toast(T('ms_photo_wait')); return;
+  }
+  const snap = window.Mascot3D.capture();
+  if(!snap){ toast(T('ms_photo_wait')); return; }
+  const im = new Image();
+  im.onload = function(){
+    const W = 720, H = 900;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    // Polaroid card cream frame
+    g.fillStyle = '#fffdf8';
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(180,170,150,.35)';
+    g.lineWidth = 4;
+    g.strokeRect(2, 2, W - 4, H - 4);
+    // Photo window (square 636x636 cover-fit)
+    const px = 42, py = 44, pw = 636, ph = 636;
+    g.save();
+    g.beginPath();
+    if(g.roundRect) g.roundRect(px, py, pw, ph, 18); else g.rect(px, py, pw, ph);
+    g.clip();
+    const s = Math.max(pw / im.width, ph / im.height);
+    const dw = im.width * s, dh = im.height * s;
+    g.drawImage(im, px + (pw - dw)/2, py + (ph - dh)/2, dw, dh);
+    g.restore();
+    // Bottom Polaroid handwritten caption & stats
+    g.fillStyle = '#2d4b6e';
+    g.font = '800 32px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'center';
+    g.fillText(T('mascot_space') + ' · Lv.' + mascotState.lv + ' ♥', W / 2, 742);
+    g.fillStyle = '#687f9c';
+    g.font = '700 22px "PingFang SC","Microsoft YaHei",sans-serif';
+    const line = (mascotLastLine || pickMascotLine('greet')).slice(0, 26);
+    g.fillText('“' + line + '”', W / 2, 792);
+    g.fillStyle = '#9aa8bc';
+    g.font = '700 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('★ ' + mascotTotalStars() + '   ·   ' + todayStr().replace(/-/g, '.'), W / 2, 846);
+    mascotPhotoDataUrl = cv.toDataURL('image/png');
+    const outImg = $('#mascot-photo-img');
+    if(outImg) outImg.src = mascotPhotoDataUrl;
+    openOverlay('mascot-photo-overlay');
+  };
+  im.src = snap;
+}
+function downloadMascotPhoto(){
+  if(!mascotPhotoDataUrl) return;
+  const a = document.createElement('a');
+  a.href = mascotPhotoDataUrl;
+  a.download = 'naiwa-space-' + todayStr() + '.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
 function openMascotSpace(){
   SFX.click();
   track('mascot','open','home');
+  loadMascotState();
+  renderMascotUI();
   document.getElementById('home').classList.add('hide');
   document.getElementById('mascot-screen').classList.remove('hide');
-  ensureMascot3d(function(){ if(window.startMascot3D) window.startMascot3D(); });
+  mascotSay(pickMascotLine('greet'), 3500);
+  ensureMascot3d(function(){
+    if(window.startMascot3D) window.startMascot3D();
+    if(window.Mascot3D){
+      window.Mascot3D.setTheme(mascotState.theme);
+      window.Mascot3D.setHat(mascotState.hat);
+      window.Mascot3D.setAutoRotate(mascotAutoRot);
+    }
+  });
 }
 function closeMascotSpace(){
   if(window.stopMascot3D) window.stopMascot3D();
@@ -10592,6 +11129,7 @@ function goHome(){
   const gp = $('#goal-panel'); if(gp) gp.style.display = '';
   const mp = $('#moves-panel'); if(mp) mp.classList.remove('low-moves');
   refreshHome();
+  document.body.classList.add('on-home');
   $('#home').classList.remove('hide');
 }
 /* 「开始游戏」直接进当前进度关（已解锁的最新一关） */
@@ -10685,6 +11223,7 @@ document.addEventListener('visibilitychange', function(){
     const anims = document.getAnimations ? document.getAnimations() : null;
     if(anims && anims.some(a=>a.playState === 'running')) return;
     busy = false;
+    boardEl.classList.remove('is-busy');
     deselect();
     settleBoard();
   }, 450);
@@ -11111,6 +11650,7 @@ loadSave();
 loadDaily();      /* 每日挑战完成记录（独立 key，不混进正常进度存档） */
 loadAch();
 syncRetroAch(true);
+document.body.classList.add('on-home');
 initGoals();
 layoutBoard();
 applyAnimSetting();
