@@ -4,163 +4,323 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>奶蛙消消乐 · 访客后台</title>
 <style>
   :root{
-    --bg:#eef4fa; --card:#ffffff; --line:#dde7f2; --ink:#17334d; --ink2:#5b7391; --ink3:#8fa4bd;
-    --blue:#2b7fb8; --blue-l:#5fb3e0; --green:#2ec4a0; --gold:#f0b429; --purple:#8b7bd8; --red:#e0605e;
-    --bar:#c9dfef; --bar-hi:linear-gradient(180deg,#5fb3e0,#2b7fb8);
-    --shadow:0 8px 24px rgba(30,80,130,.08);
-    --chip:rgba(46,196,160,.12);
+    --bg:#f2f2f7; --card:#ffffff; --card2:#f9f9fb; --fill:rgba(118,118,128,.12);
+    --sep:rgba(60,60,67,.13); --glass:rgba(242,242,247,.78);
+    --ink:#000000; --ink2:#636366; --ink3:#8e8e93;
+    --blue:#007aff; --blue-bg:rgba(0,122,255,.11);
+    --green:#34c759; --green-bg:rgba(52,199,89,.13);
+    --purple:#af52de; --purple-bg:rgba(175,82,222,.12);
+    --orange:#ff9500; --orange-bg:rgba(255,149,0,.13);
+    --red:#ff3b30; --red-bg:rgba(255,59,48,.12);
+    --bar:rgba(0,122,255,.22); --bar-hi:linear-gradient(180deg,#5ac8fa 0%,#007aff 100%);
+    --seg-thumb:#ffffff; --seg-shadow:0 1px 3px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04);
+    --card-shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.035);
+    --grid-line:rgba(60,60,67,.08);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0d1620; --card:#152230; --line:#22354a; --ink:#e6eff8; --ink2:#8fa6c0; --ink3:#6b819a;
-      --blue:#5fb3e0; --blue-l:#7ec8ef; --green:#3dd6b0; --gold:#f5c453; --purple:#a99bf0; --red:#ff8a88;
-      --bar:#2c455e; --bar-hi:linear-gradient(180deg,#7ec8ef,#2b7fb8);
-      --shadow:0 8px 24px rgba(0,0,0,.35);
-      --chip:rgba(61,214,176,.14);
+      --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --fill:rgba(118,118,128,.24);
+      --sep:rgba(255,255,255,.11); --glass:rgba(0,0,0,.74);
+      --ink:#ffffff; --ink2:#aeaeb2; --ink3:#8e8e93;
+      --blue:#0a84ff; --blue-bg:rgba(10,132,255,.2);
+      --green:#30d158; --green-bg:rgba(48,209,88,.18);
+      --purple:#bf5af2; --purple-bg:rgba(191,90,242,.2);
+      --orange:#ff9f0a; --orange-bg:rgba(255,159,10,.2);
+      --red:#ff453a; --red-bg:rgba(255,69,58,.2);
+      --bar:rgba(10,132,255,.32); --bar-hi:linear-gradient(180deg,#64d2ff 0%,#0a84ff 100%);
+      --seg-thumb:#3a3a3c; --seg-shadow:0 2px 6px rgba(0,0,0,.45);
+      --card-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.35);
+      --grid-line:rgba(255,255,255,.07);
     }
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ background:var(--bg); -webkit-font-smoothing:antialiased; }
   body{
-    margin:0; padding:18px 16px 56px; min-height:100vh;
+    margin:0; padding:0 16px calc(52px + env(safe-area-inset-bottom)); min-height:100vh;
     background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     font-variant-numeric:tabular-nums;
   }
-  .wrap{ max-width:760px; margin:0 auto; }
-  header{ display:flex; align-items:center; gap:12px; margin:4px 0 18px; }
-  .logo{ width:40px; height:40px; border-radius:14px; background:linear-gradient(140deg,#7ed3b2,#2b7fb8);
-         display:grid; place-items:center; font-size:20px; box-shadow:var(--shadow); flex:none; }
-  h1{ font-size:17px; margin:0; letter-spacing:.5px; }
-  .sub{ font-size:12px; color:var(--ink2); margin-top:3px; }
+  .wrap{ max-width:740px; margin:0 auto; }
+
+  /* ---------- iOS 顶部毛玻璃导航栏 ---------- */
+  header{
+    position:sticky; top:0; z-index:20;
+    margin:0 -16px 14px; padding:calc(14px + env(safe-area-inset-top)) 16px 12px;
+    background:var(--glass);
+    backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:.5px solid var(--sep);
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo{
+    width:44px; height:44px; border-radius:12px; overflow:hidden; flex:none;
+    background:linear-gradient(145deg,#5ac8fa,#007aff);
+    box-shadow:0 3px 10px rgba(0,122,255,.22), inset 0 0 0 .5px rgba(255,255,255,.35);
+    display:grid; place-items:center;
+  }
+  .logo img{ width:100%; height:100%; object-fit:cover; display:block; }
   .grow{ flex:1; min-width:0; }
+  h1{ font-size:24px; font-weight:700; margin:0; letter-spacing:-.4px; line-height:1.15; }
+  .sub{
+    font-size:12px; font-weight:500; color:var(--ink3); margin-top:3px;
+    display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sub::before{
+    content:""; width:6px; height:6px; border-radius:50%; background:var(--green); flex:none;
+    box-shadow:0 0 0 3px var(--green-bg);
+  }
   .acts{ display:flex; gap:8px; flex:none; }
-  button{ font:inherit; cursor:pointer; border:0; border-radius:11px; padding:9px 14px;
-          background:var(--blue); color:#fff; font-weight:700; font-size:13px;
-          transition:transform .12s, opacity .2s; white-space:nowrap; }
-  button:active{ transform:scale(.96); }
-  button.ghost{ background:var(--card); color:var(--ink2); border:1px solid var(--line); }
-  button[disabled]{ opacity:.45; pointer-events:none; }
+  button{
+    font:inherit; cursor:pointer; border:0; border-radius:999px;
+    padding:8px 14px; background:var(--blue); color:#fff;
+    font-weight:600; font-size:13px; letter-spacing:-.1px;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    transition:transform .14s cubic-bezier(.2,.8,.2,1), opacity .2s, background .18s;
+    white-space:nowrap;
+  }
+  button svg{ width:15px; height:15px; flex:none; }
+  button:active{ transform:scale(.94); opacity:.82; }
+  button.ghost{ background:var(--blue-bg); color:var(--blue); }
+  button[disabled]{ opacity:.4; pointer-events:none; }
 
-  /* 卡片 */
-  .cards{ display:grid; grid-template-columns:repeat(2,1fr); gap:11px; margin-bottom:13px; }
+  /* ---------- iOS 区块标题 ---------- */
+  .sec-cap{
+    font-size:13px; font-weight:600; color:var(--ink3); letter-spacing:.2px;
+    margin:18px 0 8px 14px; text-transform:uppercase;
+  }
+
+  /* ---------- iOS 健康 / 屏幕时间风格汇总卡片 ---------- */
+  .cards{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:16px; }
   @media (min-width:600px){ .cards{ grid-template-columns:repeat(4,1fr); } }
-  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px;
-         padding:13px 14px 12px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
-  .k{ font-size:11px; font-weight:700; color:var(--ink2); letter-spacing:1px; }
-  .v{ font-size:27px; font-weight:800; margin-top:5px; line-height:1.1; letter-spacing:-.5px; }
-  .v small{ font-size:12px; font-weight:700; color:var(--ink2); margin-left:3px; letter-spacing:0; }
-  .f{ font-size:11px; font-weight:700; color:var(--ink3); margin-top:7px; min-height:15px;
-      display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
-  .c-uv .v{ color:var(--blue); } .c-today .v{ color:var(--green); }
-  .c-week .v{ color:var(--purple); } .c-peak .v{ color:var(--gold); }
-  .cmp{ display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:99px;
-        font-size:11px; font-weight:800; background:var(--chip); color:var(--green); }
-  .cmp.dn{ background:rgba(224,96,94,.12); color:var(--red); }
-  .cmp.eq{ background:rgba(140,160,180,.14); color:var(--ink3); }
+  .card{
+    background:var(--card); border-radius:20px; padding:14px 15px 13px;
+    box-shadow:var(--card-shadow); position:relative; overflow:hidden;
+  }
+  .k{
+    font-size:12px; font-weight:600; color:var(--ink2);
+    display:flex; align-items:center; gap:6px;
+  }
+  .k-ic{
+    width:24px; height:24px; border-radius:7px; flex:none;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .k-ic svg{ width:14px; height:14px; }
+  .c-uv .k-ic{ background:var(--blue-bg); color:var(--blue); }
+  .c-today .k-ic{ background:var(--green-bg); color:var(--green); }
+  .c-week .k-ic{ background:var(--purple-bg); color:var(--purple); }
+  .c-peak .k-ic{ background:var(--orange-bg); color:var(--orange); }
+  .v{
+    font-size:30px; font-weight:700; margin-top:10px; line-height:1.05; letter-spacing:-.8px;
+    color:var(--ink);
+  }
+  .v small{ font-size:13px; font-weight:600; color:var(--ink3); margin-left:3px; letter-spacing:0; }
+  .f{
+    font-size:11.5px; font-weight:500; color:var(--ink3); margin-top:8px; min-height:18px;
+    display:flex; align-items:center; gap:5px; flex-wrap:wrap;
+  }
+  .cmp{
+    display:inline-flex; align-items:center; gap:2px; padding:2px 8px; border-radius:999px;
+    font-size:11px; font-weight:700; background:var(--green-bg); color:var(--green);
+  }
+  .cmp.dn{ background:var(--red-bg); color:var(--red); }
+  .cmp.eq{ background:var(--fill); color:var(--ink3); }
 
-  .panel{ background:var(--card); border:1px solid var(--line); border-radius:16px;
-          padding:15px 15px 10px; box-shadow:var(--shadow); margin-bottom:13px; }
-  .panel-h{ display:flex; align-items:center; gap:9px; margin-bottom:10px; flex-wrap:wrap; }
-  .panel-h b{ font-size:13px; letter-spacing:.5px; }
-  .panel-h span{ font-size:11px; color:var(--ink2); }
+  /* ---------- iOS 分组圆角面板 ---------- */
+  .panel{
+    background:var(--card); border-radius:20px; padding:16px 16px 14px;
+    box-shadow:var(--card-shadow); margin-bottom:14px;
+  }
+  .panel-h{ display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .panel-h b{ font-size:16px; font-weight:700; letter-spacing:-.2px; }
+  .panel-h span{ font-size:12px; font-weight:500; color:var(--ink3); }
   .panel-h .sp{ flex:1; }
 
-  /* 区间切换 */
-  .seg{ display:inline-flex; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:2px; }
-  .seg button{ background:transparent; color:var(--ink2); font-size:12px; font-weight:800;
-               padding:5px 11px; border-radius:8px; }
-  .seg button.on{ background:var(--card); color:var(--blue); box-shadow:0 1px 4px rgba(30,80,130,.12); }
+  /* ---------- iOS 原生 UISegmentedControl ---------- */
+  .seg{
+    display:inline-flex; background:var(--fill); border-radius:10px; padding:2px; gap:1px;
+  }
+  .seg button{
+    background:transparent; color:var(--ink2); font-size:12.5px; font-weight:600;
+    padding:5px 12px; border-radius:8px; min-width:52px;
+  }
+  .seg button.on{
+    background:var(--seg-thumb); color:var(--ink); box-shadow:var(--seg-shadow);
+  }
 
-  /* 柱状图 */
-  .chart{ display:flex; align-items:flex-end; gap:4px; height:164px; padding-top:24px; }
-  @media (min-width:600px){ .chart{ gap:6px; } }
-  .col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%;
-        justify-content:flex-end; min-width:0; }
-  .bar{ width:100%; max-width:44px; border-radius:6px 6px 3px 3px; background:var(--bar);
-        min-height:3px; position:relative; transition:height .45s cubic-bezier(.2,.9,.3,1); }
-  .bar.hi{ background:var(--bar-hi); }
-  .bar.empty{ background:var(--line); }
-  .bar .n{ position:absolute; top:-16px; left:50%; transform:translateX(-50%);
-           font-size:10px; font-weight:800; color:var(--ink3); white-space:nowrap; }
-  .bar.hi .n{ color:var(--blue); font-size:11px; }
-  .x{ font-size:9px; color:var(--ink3); font-weight:700; letter-spacing:.2px; white-space:nowrap; }
-  .x.today{ color:var(--green); }
+  /* ---------- iOS 屏幕时间风格柱状图 ---------- */
+  .chart{
+    display:flex; align-items:flex-end; gap:5px; height:180px; padding:26px 2px 2px;
+    background:repeating-linear-gradient(
+      to top,
+      var(--grid-line) 0, var(--grid-line) 1px,
+      transparent 1px, transparent 36px
+    );
+    border-radius:10px;
+  }
+  @media (min-width:600px){ .chart{ gap:8px; } }
+  .col{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%;
+    justify-content:flex-end; min-width:0;
+  }
+  .bar{
+    width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background:var(--bar);
+    min-height:4px; position:relative; transition:height .48s cubic-bezier(.2,.9,.28,1);
+  }
+  .bar.hi{
+    background:var(--bar-hi);
+    box-shadow:0 4px 12px rgba(0,122,255,.28);
+  }
+  .bar.empty{ background:var(--fill); }
+  .bar .n{
+    position:absolute; top:-18px; left:50%; transform:translateX(-50%);
+    font-size:10.5px; font-weight:600; color:var(--ink3); white-space:nowrap;
+  }
+  .bar.hi .n{ color:var(--blue); font-size:11.5px; font-weight:700; }
+  .x{ font-size:10px; color:var(--ink3); font-weight:500; white-space:nowrap; }
+  .x.today{ color:var(--blue); font-weight:700; }
 
-  /* 明细 */
+  /* ---------- iOS Inset Grouped 每日明细 ---------- */
   .rows{ display:flex; flex-direction:column; }
-  .row{ display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; }
-  .row:first-child{ border-top:0; }
-  .row .d{ color:var(--ink2); font-weight:700; font-size:12px; width:88px; flex:none; }
-  .row .d em{ font-style:normal; color:var(--ink3); font-weight:700; font-size:10px; margin-left:4px; }
-  .row .track{ flex:1; height:6px; border-radius:99px; background:var(--line); overflow:hidden; }
-  .row .fill{ height:100%; border-radius:99px; background:var(--bar-hi); width:0; transition:width .5s ease-out; }
-  .row .n{ width:44px; text-align:right; font-weight:800; }
-  .row.zero .d, .row.zero .n{ color:var(--ink3); font-weight:700; }
+  .row{
+    display:flex; align-items:center; gap:10px; padding:11px 0;
+    border-top:.5px solid var(--sep); font-size:14px;
+  }
+  .row:first-child{ border-top:0; padding-top:4px; }
+  .row:last-child{ padding-bottom:2px; }
+  .row .d{ color:var(--ink); font-weight:600; font-size:13.5px; width:94px; flex:none; display:flex; align-items:center; gap:5px; }
+  .row .d em{
+    font-style:normal; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px;
+    background:var(--green-bg); color:var(--green);
+  }
+  .row .track{ flex:1; height:7px; border-radius:999px; background:var(--fill); overflow:hidden; }
+  .row .fill{ height:100%; border-radius:999px; background:var(--bar-hi); width:0; transition:width .5s cubic-bezier(.2,.9,.28,1); }
+  .row .n{ width:46px; text-align:right; font-weight:700; font-size:14px; color:var(--ink); }
+  .row.zero .d, .row.zero .n{ color:var(--ink3); font-weight:500; }
   .row.zero .track{ background:transparent; }
-  .blank{ padding:22px 0 18px; text-align:center; font-size:12px; color:var(--ink3); }
-  .row.zero .track{ opacity:.45; }
+  .blank{ padding:26px 0 20px; text-align:center; font-size:13px; color:var(--ink3); font-weight:500; }
 
-  .gate{ max-width:340px; margin:18vh auto 0; background:var(--card); border:1px solid var(--line);
-         border-radius:18px; padding:24px 20px; box-shadow:var(--shadow); text-align:center; }
-  .gate h2{ font-size:15px; margin:0 0 6px; }
-  .gate p{ font-size:12px; color:var(--ink2); margin:0 0 16px; line-height:1.6; }
-  .gate input{ width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
-               background:var(--bg); color:var(--ink); font:inherit; font-size:14px; margin-bottom:10px; text-align:center; }
-  .gate button{ width:100%; padding:11px; }
-  .err{ color:var(--red); font-size:12px; font-weight:700; margin-top:10px; min-height:16px; }
+  /* ---------- iOS 锁屏口令弹窗 ---------- */
+  .gate-wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 0;
+  }
+  .gate{
+    width:100%; max-width:340px; background:var(--card); border-radius:26px;
+    padding:30px 24px 24px; box-shadow:var(--card-shadow); text-align:center;
+  }
+  .gate-ic{
+    width:60px; height:60px; margin:0 auto 14px; border-radius:18px;
+    background:var(--blue-bg); color:var(--blue);
+    display:grid; place-items:center;
+  }
+  .gate-ic svg{ width:28px; height:28px; }
+  .gate h2{ font-size:20px; font-weight:700; letter-spacing:-.3px; margin:0 0 6px; }
+  .gate p{ font-size:13px; color:var(--ink3); margin:0 0 20px; line-height:1.5; }
+  .gate input{
+    width:100%; padding:13px 14px; border-radius:14px; border:1.5px solid transparent;
+    background:var(--fill); color:var(--ink); font:inherit; font-size:16px; font-weight:600;
+    margin-bottom:12px; text-align:center; letter-spacing:2px; outline:none;
+    transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  .gate input:focus{
+    border-color:var(--blue); background:var(--card);
+    box-shadow:0 0 0 4px var(--blue-bg);
+  }
+  .gate button{ width:100%; padding:13px; border-radius:14px; font-size:15px; font-weight:600; }
+  .err{ color:var(--red); font-size:12.5px; font-weight:600; margin-top:12px; min-height:18px; }
 
-  .hint{ font-size:11px; color:var(--ink3); text-align:center; line-height:1.8; margin-top:16px; }
-  .hint code{ background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:10px; }
+  /* ---------- 页脚说明 ---------- */
+  .hint{ font-size:12px; color:var(--ink3); text-align:center; line-height:1.8; margin-top:18px; }
+  .hint code{
+    background:var(--fill); color:var(--ink2); border-radius:6px;
+    padding:2px 6px; font-size:11px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
   .hide{ display:none !important; }
-  .spin{ display:inline-block; width:9px; height:9px; border-radius:50%; border:2px solid var(--line);
-         border-top-color:var(--blue); animation:spin .7s linear infinite; vertical-align:-1px; margin-right:5px; }
+  .spin{
+    display:inline-block; width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--fill); border-top-color:var(--blue);
+    animation:spin .7s linear infinite; vertical-align:-1px; margin-right:4px;
+  }
   @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  @media (max-width:440px){
+    h1{ font-size:20px; }
+    .v{ font-size:26px; }
+    button{ padding:7px 11px; font-size:12.5px; }
+  }
 </style>
 </head>
 <body>
 
-<div id="gate" class="gate hide">
-  <h2>访客后台</h2>
-  <p>奶蛙消消乐 · 只有站长能看</p>
-  <input id="pw" type="password" placeholder="访问口令" autocomplete="off" inputmode="numeric">
-  <button id="go">进入</button>
-  <div class="err" id="err"></div>
+<div id="gate" class="gate-wrap hide">
+  <div class="gate">
+    <div class="gate-ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2>访客后台</h2>
+    <p>奶蛙消消乐 · 仅站长可访问</p>
+    <input id="pw" type="password" placeholder="输入访问口令" autocomplete="off" inputmode="numeric">
+    <button id="go">解锁进入</button>
+    <div class="err" id="err"></div>
+  </div>
 </div>
 
 <div id="main" class="wrap hide">
   <header>
-    <div class="logo">🐸</div>
+    <div class="logo"><img src="apple-touch-icon.png" alt="🐸" onerror="this.remove();this.parentNode.textContent='🐸'"></div>
     <div class="grow">
       <h1>访客后台</h1>
       <div class="sub" id="updated">正在读取…</div>
     </div>
     <div class="acts">
-      <button class="ghost" id="csv" title="导出 CSV">导出</button>
-      <button class="ghost" id="reload">刷新</button>
+      <button class="ghost" id="csv" title="导出 CSV">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        导出
+      </button>
+      <button class="ghost" id="reload" title="刷新数据">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        刷新
+      </button>
     </div>
   </header>
 
+  <div class="sec-cap">数据概览</div>
   <div class="cards">
     <div class="card c-uv">
-      <div class="k">累计访客</div>
+      <div class="k">
+        <span class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        累计访客
+      </div>
       <div class="v" id="uv">–</div>
       <div class="f" id="uv-f"></div>
     </div>
     <div class="card c-today">
-      <div class="k">今日访客</div>
+      <div class="k">
+        <span class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+        今日访客
+      </div>
       <div class="v" id="today">–</div>
       <div class="f" id="today-f"></div>
     </div>
     <div class="card c-week">
-      <div class="k">近 7 天</div>
+      <div class="k">
+        <span class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
+        近 7 天
+      </div>
       <div class="v" id="week">–<small>人</small></div>
       <div class="f" id="week-f"></div>
     </div>
     <div class="card c-peak">
-      <div class="k">单日峰值</div>
+      <div class="k">
+        <span class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
+        单日峰值
+      </div>
       <div class="v" id="peak">–<small>人</small></div>
       <div class="f" id="peak-f"></div>
     </div>
@@ -190,7 +350,7 @@
 
   <div class="hint">
     数据源 <code>abacus.jasoncameron.dev</code><br>
-    按浏览器去重，同一天多次打开只算一人 · 游戏里不显示任何数字
+    按浏览器去重，同一天多次打开只算一人 · 游戏内不显示任何数字
   </div>
 </div>
 
@@ -439,6 +599,7 @@
   /* 三段式：先给 7 天立刻出数 → 再补到 14 天（对比要用）→ 切 30 天时按需补 */
   function load(force){
     $('reload').disabled = true;
+    dayStamp = todayKey();
     if(force){
       data = { uv: null, map: {}, ok: true };
       delete cache[KEY];
