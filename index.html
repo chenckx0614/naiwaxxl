@@ -1448,7 +1448,7 @@
 
   /* 场景 & 配饰切换条 */
   .ms-dock-card {
-    width:min(94vw, 440px); padding:8px 10px; border-radius:18px; flex-shrink:0;
+    width:100%; max-width:440px; padding:8px 10px; border-radius:18px; flex-shrink:0;
     background:rgba(255,255,255,.68); border:1.5px solid rgba(255,255,255,.85);
     box-shadow:0 6px 16px rgba(40,80,70,.12);
     display:flex; flex-direction:column; gap:7px;
@@ -1482,22 +1482,25 @@
     background:linear-gradient(180deg,#7a8cff,#4c5ee8); color:#fff;
   }
 
-  /* 底部 4 个互动主按钮 */
+  /* 底部 5 个互动主按钮 */
   #mascot-actions {
-    width:min(94vw, 440px); display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; flex-shrink:0;
+    width:100%; max-width:440px; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; flex-shrink:0;
   }
   .ms-act-btn {
-    border:none; border-radius:16px; padding:9px 4px 8px; cursor:pointer; font:inherit;
-    color:#fff; font-weight:900; font-size:12px;
+    min-width:0; border:none; border-radius:15px; padding:9px 2px 8px; cursor:pointer; font:inherit;
+    color:#fff; font-weight:900; font-size:11px; white-space:nowrap;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    text-shadow:0 1.5px 2px rgba(40,30,20,.32); transition:transform .1s;
+    text-shadow:0 1.5px 2px rgba(40,30,20,.32); transition:transform .1s, filter .15s;
     -webkit-tap-highlight-color:transparent;
   }
-  .ms-act-btn i { font-style:normal; font-size:20px; line-height:1; }
+  .ms-act-btn i { font-style:normal; font-size:19px; line-height:1; }
   .ms-act-btn:active { transform:scale(.93); }
   .ms-act-pet     { background:linear-gradient(180deg,#ff8fb5,#eb5489); box-shadow:0 4px 0 #b82d5e, inset 0 1.5px 0 rgba(255,255,255,.5); }
   .ms-act-feed    { background:linear-gradient(180deg,#7bc6ff,#3e91e8); box-shadow:0 4px 0 #2362ad, inset 0 1.5px 0 rgba(255,255,255,.5); }
   .ms-act-dance   { background:linear-gradient(180deg,#ffc55c,#f28c24); box-shadow:0 4px 0 #bd600a, inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .ms-act-laugh   { background:linear-gradient(180deg,#c58bff,#8544ed); box-shadow:0 4px 0 #5522b5, inset 0 1.5px 0 rgba(255,255,255,.5); }
+  .ms-act-laugh.playing { animation:laughBtnPulse .55s ease-in-out infinite alternate; filter:brightness(1.08); }
+  @keyframes laughBtnPulse { from { transform:translateY(0); } to { transform:translateY(-2px) scale(1.03); } }
   .ms-act-fortune { background:linear-gradient(180deg,#8de068,#4eb543); box-shadow:0 4px 0 #2e8027, inset 0 1.5px 0 rgba(255,255,255,.5); }
   .ms-act-fortune.done { filter:saturate(.78); }
 
@@ -3042,6 +3045,7 @@ try{
     <button type="button" class="ms-act-btn ms-act-pet" onclick="mascotInteract('pet')"><i>🤚</i><span data-i18n="ms_pet">摸摸头</span></button>
     <button type="button" class="ms-act-btn ms-act-feed" onclick="mascotInteract('feed')"><i>🥛</i><span data-i18n="ms_feed">喂牛奶</span></button>
     <button type="button" class="ms-act-btn ms-act-dance" onclick="mascotInteract('dance')"><i>🎵</i><span data-i18n="ms_dance">跳舞</span></button>
+    <button type="button" class="ms-act-btn ms-act-laugh" id="ms-laugh-btn" onclick="mascotInteract('laugh')"><i>😂</i><span data-i18n="ms_laugh">大笑</span></button>
     <button type="button" class="ms-act-btn ms-act-fortune" id="ms-fortune-btn" onclick="mascotFortune()"><i>🧧</i><span data-i18n="ms_fortune">今日运势</span></button>
   </div>
 </div>
@@ -4977,7 +4981,7 @@ const I18N = {
     mascot_3d_loading:'3D 加载中...',
     mascot_3d_error:'3D 加载失败，请重试',
     ms_scene:'场景', ms_hats:'配饰', ms_autorot:'自动旋转', ms_reset:'复位视角', ms_photo:'拍立得合影',
-    ms_pet:'摸摸头', ms_feed:'喂牛奶', ms_dance:'跳舞', ms_fortune:'今日运势', ms_fortune_done:'今日已签',
+    ms_pet:'摸摸头', ms_feed:'喂牛奶', ms_dance:'跳舞', ms_laugh:'大笑', ms_fortune:'今日运势', ms_fortune_done:'今日已签',
     ms_th_sunny:'☀️ 晴空', ms_th_sakura:'🌸 樱花', ms_th_night:'🌙 星空', ms_th_party:'🪩 派对',
     ms_hat_none:'无', ms_hat_crown:'👑 皇冠', ms_hat_bow:'🎀 蝴蝶结', ms_hat_halo:'😇 光环', ms_hat_tophat:'🎩 礼帽', ms_hat_shades:'🕶️ 墨镜',
     ms_lock_bow:'亲密度 Lv.2 或累计 6★ 解锁', ms_lock_halo:'累计收集 15★ 解锁', ms_lock_tophat:'累计收集 30★ 解锁', ms_lock_shades:'击败 1 位 Boss 或亲密度 Lv.4 解锁',
@@ -5137,7 +5141,7 @@ const I18N = {
     mascot_3d_loading:'Loading 3D...',
     mascot_3d_error:'3D failed to load, please retry',
     ms_scene:'Scene', ms_hats:'Style', ms_autorot:'Auto Rotate', ms_reset:'Reset View', ms_photo:'Polaroid',
-    ms_pet:'Pet', ms_feed:'Milk', ms_dance:'Dance', ms_fortune:'Fortune', ms_fortune_done:'Drawn ✓',
+    ms_pet:'Pet', ms_feed:'Milk', ms_dance:'Dance', ms_laugh:'Laugh', ms_fortune:'Fortune', ms_fortune_done:'Drawn ✓',
     ms_th_sunny:'☀️ Sunny', ms_th_sakura:'🌸 Sakura', ms_th_night:'🌙 Night', ms_th_party:'🪩 Party',
     ms_hat_none:'None', ms_hat_crown:'👑 Crown', ms_hat_bow:'🎀 Bow', ms_hat_halo:'😇 Halo', ms_hat_tophat:'🎩 Top Hat', ms_hat_shades:'🕶️ Shades',
     ms_lock_bow:'Unlock at Lv.2 Bond or 6★', ms_lock_halo:'Unlock at 15 total ★', ms_lock_tophat:'Unlock at 30 total ★', ms_lock_shades:'Defeat 1 Boss or reach Lv.4 Bond',
@@ -5433,6 +5437,9 @@ const comboAudios = [1,2,3,4,5].map(i => {
 });
 const endAudio    = new Audio('bgm/end.mp3');
 endAudio.volume = 0.8; endAudio.preload = 'auto'; endAudio.load();
+const mascotLaughAudio = new Audio('naiwa/naiwa3d/laugh_bgm.mp3');
+mascotLaughAudio.volume = 0.82; mascotLaughAudio.preload = 'none';
+let mascotLaughPlaying = false, mascotLaughTimers = [];
 
 /* 音量：0~1 的倍数，分别乘到各条音频链的基准值上。
    两条链路基准不同（BGM 文件 0.5 / 合成音效 0.5 / combo 文件 0.7 / 结算文件 0.8），
@@ -5457,6 +5464,7 @@ function applyVolumes(){
   if(sfxGain) sfxGain.gain.value = VOL_BASE.sfx * volumes.sfx;
   comboAudios.forEach(a=>{ a.volume = VOL_SFX_FILE.combo * volumes.sfx; });
   endAudio.volume = VOL_SFX_FILE.end * volumes.sfx;
+  mascotLaughAudio.volume = Math.min(1, Math.max(volumes.music, volumes.sfx) * 0.85);
   document.querySelectorAll('.vol').forEach(el=>{
     const v = volumes[el.dataset.vol];
     if(v !== undefined) el.value = Math.round(v * 100);
@@ -5499,7 +5507,7 @@ function warmupAudio(){
 });
 window.addEventListener('DOMContentLoaded', ()=>{ if(settings.music) tryPlayBgm(); });
 
-function tryPlayBgm(){ if(!settings.music) return; curBgm().play().catch(()=>{}); }
+function tryPlayBgm(){ if(!settings.music || mascotLaughPlaying) return; curBgm().play().catch(()=>{}); }
 function startBgm(){ tryPlayBgm(); }
 function stopBgm(){ eachBgm(a => a.pause()); }
 /* 切换背景音乐：全停 → 换曲目 → 记档 → 立刻按新曲续播（音量沿用当前音乐档） */
@@ -10254,7 +10262,7 @@ function ensureMascot3d(cb, warm){
   if(__mascotLoading) return;
   __mascotLoading = true;
   const s = document.createElement('script');
-  s.src = 'mascot3d.bundle.js?v=3';
+  s.src = 'mascot3d.bundle.js?v=5';
   s.onload = function(){
     __mascotLoading = false;
     (window.__mascotCbs || []).splice(0).forEach(function(f){ try{ f(); }catch(e){} });
@@ -10406,6 +10414,15 @@ function pickMascotLine(kind){
       'Spin left, hop right — lucky combos tonight!',
       'Switch to Party scene for full disco vibes!',
     ],
+    laugh: zh ? [
+      '噗…憋不住了，哈哈哈哈哈！！',
+      '哇哈哈哈哈！肚子都要笑痛了！',
+      '不行了不行了，笑到倒地打滚🤣',
+    ] : [
+      'Pfft… can’t hold it — HAHAHAHA!!',
+      'Bwahaha! My belly hurts from laughing!',
+      'ROFL!! Rolling on the island laughing 🤣',
+    ],
     poke: zh ? [
       '哇！别戳肚子，会痒的！',
       '再戳我就要变回奶蛋滚走了哦！',
@@ -10496,7 +10513,52 @@ function selectMascotHat(id){
   renderMascotUI();
   if(window.Mascot3D){ window.Mascot3D.setHat(id); window.Mascot3D.action('pet'); }
 }
+function stopMascotLaughAudio(resumeGameBgm){
+  mascotLaughTimers.forEach(clearTimeout);
+  mascotLaughTimers = [];
+  const wasPlaying = mascotLaughPlaying;
+  mascotLaughPlaying = false;
+  try{
+    mascotLaughAudio.onended = null;
+    mascotLaughAudio.pause();
+    mascotLaughAudio.currentTime = 0;
+  }catch(e){}
+  const lb = $('#ms-laugh-btn');
+  if(lb) lb.classList.remove('playing');
+  if(wasPlaying && resumeGameBgm && settings.music) tryPlayBgm();
+}
+function playMascotLaughBgm(){
+  stopMascotLaughAudio(false);
+  mascotLaughPlaying = true;
+  stopBgm();
+  const lb = $('#ms-laugh-btn');
+  if(lb) lb.classList.add('playing');
+  const canSound = settings.music || settings.sfx;
+  const vol = Math.min(1, Math.max(volumes.music, volumes.sfx) * 0.85);
+  mascotLaughAudio.volume = canSound ? Math.max(0.15, vol) : 0;
+  mascotLaughAudio.currentTime = 0;
+  mascotLaughAudio.onended = () => stopMascotLaughAudio(true);
+  if(canSound){
+    mascotLaughAudio.play().catch(()=>{});
+  }
+  // Synced comedic speech bubbles matching the 17.5s laugh video phases!
+  const zh = lang !== 'en';
+  mascotSay(zh ? '噗…忍住…憋不住了…' : 'Pfft… trying not to laugh…', 1900);
+  mascotLaughTimers.push(setTimeout(() => mascotSay(zh ? '哈哈哈哈哈！！肚子好痛！！' : 'HAHAHAHA!! My belly hurts!!', 4300), 1920));
+  mascotLaughTimers.push(setTimeout(() => mascotSay(zh ? '哇哈哈哈哈笑到抱头！！' : 'BWAHAHA clutching my head!!', 3200), 6650));
+  mascotLaughTimers.push(setTimeout(() => mascotSay(zh ? '不行了！！笑到倒地打滚哈哈哈🤣' : 'I’M DEAD!! ROFL kicking my feet 🤣', 4200), 13100));
+  // Fallback auto-restore in case audio is muted or blocked
+  mascotLaughTimers.push(setTimeout(() => stopMascotLaughAudio(true), 17850));
+}
 function mascotInteract(kind){
+  if(kind === 'laugh'){
+    buzz([14, 24, 14, 24, 18]);
+    playMascotLaughBgm();
+    ensureMascot3d(function(){ if(window.Mascot3D) window.Mascot3D.action('laugh', mascotLaughAudio); });
+    addMascotExp(18);
+    return;
+  }
+  stopMascotLaughAudio(true);
   playMascotSfx(kind);
   buzz(kind === 'dance' ? [12,24,12] : 12);
   ensureMascot3d(function(){ if(window.Mascot3D) window.Mascot3D.action(kind); });
@@ -10505,12 +10567,14 @@ function mascotInteract(kind){
   mascotSay(pickMascotLine(kind), kind === 'dance' ? 3400 : 2800);
 }
 window.__onMascotPoke = function(){
+  stopMascotLaughAudio(true);
   playMascotSfx('poke');
   buzz(10);
   addMascotExp(5);
   mascotSay(pickMascotLine('poke'), 2600);
 };
 function mascotFortune(){
+  stopMascotLaughAudio(true);
   const today = todayStr();
   const list = MASCOT_FORTUNES[lang === 'en' ? 'en' : 'zh'];
   if(mascotState.lastFortuneDay === today){
@@ -10602,6 +10666,7 @@ function openMascotSpace(){
   track('mascot','open','home');
   loadMascotState();
   renderMascotUI();
+  try{ mascotLaughAudio.load(); }catch(e){}
   document.getElementById('home').classList.add('hide');
   document.getElementById('mascot-screen').classList.remove('hide');
   mascotSay(pickMascotLine('greet'), 3500);
@@ -10615,6 +10680,7 @@ function openMascotSpace(){
   });
 }
 function closeMascotSpace(){
+  stopMascotLaughAudio(true);
   if(window.stopMascot3D) window.stopMascot3D();
   document.getElementById('mascot-screen').classList.add('hide');
   document.getElementById('home').classList.remove('hide');
