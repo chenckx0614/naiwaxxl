@@ -756,12 +756,12 @@
   }
   @keyframes armedRing { from { transform:scale(.97); opacity:.7; } to { transform:scale(1.06); opacity:1; } }
   .booster .count {                  /* 右下角数量徽章 */
-    position:absolute; right:-5px; bottom:-3px; min-width:24px; height:24px; padding:0 5px;
+    position:absolute; right:-3px; bottom:-2px; min-width:20px; height:20px; padding:0 4px;
     border-radius:999px; border:2px solid #fff;
     background:linear-gradient(#82b6f5,#4a83d6); color:#fff;
-    font-size:13px; font-weight:900;
+    font-size:11.5px; font-weight:900; line-height:1;
     display:flex; align-items:center; justify-content:center;
-    box-shadow:0 2px 0 #34619f, 0 3px 6px rgba(30,60,120,.35), inset 0 1px 0 rgba(255,255,255,.55);
+    box-shadow:0 2px 0 #34619f, 0 3px 6px rgba(30,60,120,.32), inset 0 1px 0 rgba(255,255,255,.55);
     text-shadow:0 1px 1px rgba(0,0,0,.32);
   }
   .booster.empty {                   /* 用完：去色 + 压平 */
@@ -914,9 +914,9 @@
   }
   .panel-title .star { font-size:20px; }
   .panel-close {
-    position:absolute; top:-16px; right:-12px; width:40px; height:40px; border-radius:50%;
+    position:absolute; top:-14px; right:-6px; width:38px; height:38px; border-radius:50%;
     background:linear-gradient(180deg,#ff8a8a,#e83e3e); border:2px solid rgba(183,31,31,.5); color:#fff;
-    font-size:19px; font-weight:900; cursor:pointer;
+    font-size:18px; font-weight:900; cursor:pointer;
     box-shadow:0 5px 12px rgba(183,31,31,.35), inset 0 1.5px 0 rgba(255,255,255,.55);
   }
   .panel-close:active { transform:scale(.9); }
@@ -1051,7 +1051,7 @@
     background:rgba(26,46,88,.92); color:#fff; font-weight:800; font-size:17px;
     padding:10px 20px; border-radius:22px; opacity:0; pointer-events:none;
     box-shadow:0 8px 24px rgba(20,40,80,.35);
-    transition:opacity .2s, transform .2s; z-index:99;
+    transition:opacity .2s, transform .2s; z-index:9995;
     /* 机制开场提示偏长（棱镜/宝箱/潮汐），窄屏必须折行，否则左右被裁 */
     max-width:calc(100vw - 28px); box-sizing:border-box;
     white-space:normal; text-align:center; line-height:1.35;
@@ -1125,7 +1125,7 @@
      z-index:-1 垫在标题字后（logo 的 z-index:2 建立 stacking context），
      探出的部分压住一点字，有「融进标题」的感觉。 */
   #home-logo .home-mascot {
-    position:absolute; right:-24px; bottom:-8px; width:clamp(66px, 16vw, 88px);
+    position:absolute; right:-16px; bottom:-6px; width:clamp(58px, 14.5vw, 84px);
     z-index:-1; pointer-events:none;
     filter:drop-shadow(0 5px 7px rgba(60,110,60,.3));
     animation:mascotSway 2.8s ease-in-out infinite;
@@ -1167,7 +1167,7 @@
   }
   #home-tools {
     display:flex; align-items:center; gap:5px; flex-wrap:nowrap;
-    overflow-x:auto; padding:5px 2px 2px;
+    overflow-x:auto; overflow-y:visible; padding:6px 4px 2px;
   }
   #home-tools::-webkit-scrollbar { display:none; }
   .ht-btn {
@@ -1189,11 +1189,12 @@
   .ht-btn.ht-maker { color:#c9425a; }
   .ht-btn.ht-codex { color:#2678b5; }
   .ht-badge {
-    position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px;
+    position:absolute; top:-4px; right:-3px; min-width:16px; height:16px; padding:0 4px;
     border-radius:999px; background:linear-gradient(180deg,#ffbe3b,#e88514); color:#fff;
     font-size:9px; font-weight:900; display:flex; align-items:center; justify-content:center;
     box-shadow:0 2px 5px rgba(160,80,0,.35); border:1.5px solid #fff;
   }
+  .ht-badge:empty, .ht-badge[data-zero="1"] { display:none; }
   #home-gear {
     pointer-events:auto; flex-shrink:0;
     width:44px; height:44px; border-radius:14px; border:1.5px solid rgba(255,255,255,.78);
@@ -1297,6 +1298,11 @@
   #backrooms-trigger:active { transform:scale(.92); animation:none; }
 
   /* 窄屏 / 矮屏：顶部工具栏与 Dock 各收紧一档，一屏内完整呈现不拥挤 */
+  @media (max-width:380px) {
+    .home-bubble img { width:38px; height:38px; }
+    .home-bubble:nth-of-type(2) { right:4% !important; top:26% !important; }
+    #home-sub { letter-spacing:2.5px; }
+  }
   @media (max-width:360px), (max-height:700px) {
     #home { padding:8px 10px 12px; }
     .ht-btn { padding:4px 6px; min-width:38px; border-radius:11px; }
@@ -1333,8 +1339,8 @@
   #mascot-screen {
     position:fixed; inset:0; z-index:40;
     background:linear-gradient(180deg,#d6f2ff 0%, #e5f8df 52%, #b5e4be 100%);
-    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
-    gap:8px; padding:12px 12px 16px; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    gap:10px; padding:12px 12px 16px; overflow:hidden;
     transition:background .35s ease;
   }
   #mascot-screen.ms-theme-sakura { background:linear-gradient(180deg,#ffe4ef 0%, #ffd2e4 52%, #f4b6d2 100%); }
@@ -1368,15 +1374,15 @@
   .ms-theme-night .mascot-screen-title, .ms-theme-party .mascot-screen-title { color:#fff; }
 
   .ms-bond-pill {
-    display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
     background:rgba(255,255,255,.72); border:1px solid rgba(255,140,170,.45);
-    font-size:11.5px; font-weight:900; color:#c93d6d;
+    font-size:11px; font-weight:900; color:#c93d6d; white-space:nowrap; flex-shrink:0;
     box-shadow:0 2px 6px rgba(180,60,100,.12);
   }
   .ms-theme-night .ms-bond-pill, .ms-theme-party .ms-bond-pill {
     background:rgba(255,255,255,.14); border-color:rgba(255,160,195,.35); color:#ffbcd4;
   }
-  .ms-bond-bar { width:54px; height:6px; border-radius:999px; background:rgba(200,80,120,.18); overflow:hidden; }
+  .ms-bond-bar { width:46px; height:6px; border-radius:999px; background:rgba(200,80,120,.18); overflow:hidden; flex-shrink:0; }
   #ms-bond-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#ff75a0,#ff477e); transition:width .3s ease; }
 
   @keyframes mascotIdle {
@@ -1385,7 +1391,7 @@
   }
   /* 3D 舞台容器：自适应剩余高度，圆角精致边框 */
   #mascot-3d-container {
-    position:relative; width:min(90vw, 430px); flex:1 1 0; max-height:min(54vh, 430px); min-height:140px;
+    position:relative; width:100%; max-width:440px; flex:1 1 0; max-height:min(66vh, 560px); min-height:180px;
     margin:0 auto; border-radius:22px; overflow:hidden;
     border:2px solid rgba(255,255,255,.78);
     background:linear-gradient(180deg,#bfeaff 0%,#e2f7ff 100%);
@@ -1457,7 +1463,9 @@
     background:rgba(255,255,255,.11); border-color:rgba(255,255,255,.2);
   }
   .ms-row {
-    display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:1px;
+    display:flex; align-items:center; gap:6px; overflow-x:auto; padding:0 12px 1px 0;
+    -webkit-mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
+    mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
   }
   .ms-row::-webkit-scrollbar { display:none; }
   .ms-row-lbl { font-size:11px; font-weight:900; color:#4f7a60; flex-shrink:0; min-width:30px; }
@@ -1542,17 +1550,7 @@
     transition:transform .1s;
   }
   #btn-levels:active { transform:scale(.95); box-shadow:0 2px 0 #35609f; }
-  /* 壁纸入口：比选择关卡小一号的紫粉胶囊，紧贴其下 */
-  #btn-wallpaper {
-    margin-top:0; border:none; cursor:pointer; font-family:inherit;
-    font-size:14px; font-weight:900; color:#fff; letter-spacing:1px;
-    padding:7px 18px; border-radius:999px;
-    background:linear-gradient(#c98ff5,#9b4edd);
-    box-shadow:0 4px 0 #7433ad, inset 0 2px 3px rgba(255,255,255,.55), 0 6px 12px rgba(110,50,170,.3);
-    text-shadow:0 2px 3px rgba(90,40,150,.45);
-    transition:transform .1s;
-  }
-  #btn-wallpaper:active { transform:scale(.95); box-shadow:0 2px 0 #7433ad; }
+  /* (旧版紫色 #btn-wallpaper 覆盖规则已移除，统一走顶部白玻璃 .ht-btn.ht-wp) */
 
   /* ===== 奶蛙池塘 ===== */
   .pond-panel { width:min(94vw, 520px); }
@@ -1692,28 +1690,24 @@
   @keyframes pondOrb { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
   .pond-item img.angel-fly { animation:pondAngel 4.5s ease-in-out infinite; }
   @keyframes pondAngel { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-9px) rotate(3deg); } }
-  /* 池塘图鉴：把星星解锁做成一幅可逐渐填满的湿地绘本。 */
-  #pond-overlay { background:rgba(13,38,39,.72); backdrop-filter:blur(12px); padding:18px; }
+  /* 池塘图鉴：统一蓝白圆润糖果风格（滚动交给 .overlay，避免裁切负 top 的浮空标题与关闭钮） */
+  #pond-overlay { background:rgba(34,56,102,.46); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); padding:46px 14px 20px; }
   #pond-overlay .pond-panel {
-    width:min(900px,96vw); max-height:calc(100vh - 36px); overflow-y:auto;
-    padding:26px 28px 22px; border:1px solid #a8c8b2; border-radius:26px;
-    background:#eaf1e4; box-shadow:0 34px 90px rgba(4,28,30,.48),inset 0 1px #fff;
-    scrollbar-color:#91bba5 transparent;
+    width:min(680px,95vw); overflow:visible;
+    padding:40px 18px 16px; border:2px solid rgba(110,167,236,.42); border-radius:24px;
+    background:linear-gradient(180deg,#f8fbff,#edf4ff);
+    box-shadow:0 24px 56px rgba(30,60,120,.32), 0 4px 14px rgba(30,60,120,.12), inset 0 1px 0 #fff;
   }
   #pond-overlay .panel-close {
-    top:18px; right:18px; z-index:8; width:38px; height:38px;
-    border:1px solid #9bb9a6; background:#f5f8ed; color:#28514c;
-    box-shadow:0 4px 12px rgba(25,72,63,.13); font-size:17px;
+    top:-14px; right:-6px; z-index:8; width:38px; height:38px;
   }
-  .pond-header { display:flex; align-items:end; justify-content:space-between; gap:18px; padding-right:48px; }
-  .pond-eyebrow { color:#648279; font:800 10px 'Trebuchet MS','Microsoft YaHei',sans-serif; letter-spacing:.24em; }
-  #pond-overlay .pond-header h2 { margin:5px 0 2px; text-align:left; color:#173f3b; font:900 clamp(27px,4vw,42px) 'Microsoft YaHei','PingFang SC',sans-serif; letter-spacing:.08em; }
-  .pond-header p { margin:0; color:#57756c; font-size:13px; line-height:1.5; }
-  .pond-star-count { white-space:nowrap; color:#8c7550; font:800 13px 'Trebuchet MS','Microsoft YaHei',sans-serif; }
-  .pond-star-count strong { color:#d39238; font-size:34px; line-height:1; }
-  .pond-progress-track { height:8px; margin-top:18px; border-radius:99px; background:#d2e0d2; overflow:hidden; box-shadow:inset 0 1px 3px rgba(28,71,55,.12); }
-  #pond-progress-fill { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#7aab74,#e8bd6f); transition:width .5s ease; }
-  #pond-progress { margin:7px 0 13px; color:#53736d; font-size:12px; text-align:left; min-height:18px; }
+  .pond-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .pond-header p { margin:0; color:#5a79a3; font-size:12.5px; font-weight:700; line-height:1.45; }
+  .pond-star-count { display:flex; align-items:center; gap:8px; white-space:nowrap; color:#7c8da8; font:800 12.5px "PingFang SC","Microsoft YaHei",sans-serif; flex-shrink:0; }
+  .pond-star-count strong { color:#e09a24; font-size:26px; line-height:1; }
+  .pond-progress-track { height:8px; margin-top:10px; border-radius:99px; background:#d7e5f7; overflow:hidden; box-shadow:inset 0 1px 3px rgba(50,90,160,.14); }
+  #pond-progress-fill { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#7ed957,#4fb9ea); transition:width .5s ease; }
+  #pond-progress { margin:6px 0 10px; color:#4f73a3; font-size:12px; text-align:left; min-height:16px; }
   #pond-scene {
     height:clamp(310px,47vh,455px); border:1px solid #8abaaa; border-radius:18px;
     background:radial-gradient(circle at 78% 15%,#fff9d1 0 5%,transparent 14%),linear-gradient(180deg,#89c8c7 0%,#bee0d0 40%,#daebce 47%,#72b7a0 48%,#267b7b 100%);
@@ -1744,11 +1738,15 @@
   #pond-scene .pond-item { z-index:4; transition:filter .2s,transform .2s; }
   #pond-scene .pond-item:hover { filter:drop-shadow(0 5px 9px rgba(12,59,55,.25)); }
   #pond-scene .pond-item .pi-bubble { z-index:12; }
-  .pond-collection-heading { display:flex; justify-content:space-between; align-items:center; margin:17px 2px 8px; color:#24544c; font-weight:900; font-size:15px; }
-  .pond-collection-heading small { color:#63847a; font-size:11px; }
-  #pond-collection { display:flex; gap:9px; overflow-x:auto; padding:2px 2px 12px; scroll-snap-type:x mandatory; scrollbar-color:#a1c5ae transparent; }
-  .pond-card { flex:0 0 106px; height:112px; scroll-snap-align:start; border:1px solid #b7cfbc; border-radius:13px; background:#f7f9ef; color:#28574e; padding:8px; text-align:center; cursor:pointer; box-shadow:0 3px 8px rgba(34,91,70,.08); }
-  .pond-card.locked { background:#e4ebe1; color:#91a39b; }
+  .pond-collection-heading { display:flex; justify-content:space-between; align-items:center; margin:14px 2px 8px; color:#2f6fd0; font-weight:900; font-size:14.5px; }
+  .pond-collection-heading small { color:#6b86ad; font-size:11px; }
+  #pond-collection {
+    display:flex; gap:9px; overflow-x:auto; padding:2px 24px 10px 2px; scroll-snap-type:x mandatory;
+    -webkit-mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    mask-image:linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  }
+  .pond-card { flex:0 0 100px; height:108px; scroll-snap-align:start; border:1.5px solid rgba(110,167,236,.38); border-radius:14px; background:#ffffff; color:#27538e; padding:8px; text-align:center; cursor:pointer; box-shadow:0 3px 8px rgba(60,100,170,.1); }
+  .pond-card.locked { background:#eef4fc; color:#8ba1bd; border-color:rgba(150,175,210,.35); }
   .pond-card-icon { display:flex; align-items:center; justify-content:center; height:56px; font-size:29px; }
   .pond-card-icon img { max-width:62px; max-height:55px; object-fit:contain; }
   .pond-card.locked .pond-card-icon { filter:grayscale(1); opacity:.48; }
@@ -1758,22 +1756,22 @@
   .pond-card.bounce { animation:pondBounce .5s ease; }
   .pond-card.shake { animation:pondShake .35s ease; }
   @media(max-width:600px) {
-    #pond-overlay { padding:8px; }
-    #pond-overlay .pond-panel { width:100%; max-height:calc(100vh - 16px); padding:18px 14px 13px; border-radius:19px; }
-    #pond-overlay .panel-close { top:11px; right:11px; width:33px; height:33px; }
-    .pond-header { padding-right:34px; gap:7px; }
-    .pond-header p { font-size:11px; }
-    .pond-star-count strong { font-size:26px; }
-    #pond-scene { height:340px; }
+    #pond-overlay { padding:46px 12px 18px; }
+    #pond-overlay .pond-panel { width:100%; padding:38px 14px 14px; border-radius:22px; }
+    #pond-overlay .panel-close { top:-14px; right:-6px; width:36px; height:36px; }
+    .pond-header { flex-wrap:wrap; gap:6px; }
+    .pond-header p { font-size:11.5px; }
+    .pond-star-count strong { font-size:22px; }
+    #pond-scene { height:270px; }
     #pond-scene .pond-item { zoom:.78; }
-    .pond-card { flex-basis:91px; height:104px; }
+    .pond-card { flex-basis:90px; height:102px; }
   }
   /* 池塘昼夜切换 */
   .pond-mode-btn {
     border:1.5px solid rgba(110,167,236,.45); border-radius:999px;
     background:#eef6ff; color:#2b63b8; font-family:inherit;
-    font-size:12px; font-weight:800; padding:4px 10px; cursor:pointer;
-    display:inline-flex; align-items:center; gap:4px; margin-top:6px;
+    font-size:11.5px; font-weight:800; padding:4px 10px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:4px; margin-top:0;
     transition:transform .1s, background .2s, color .2s;
   }
   .pond-mode-btn:active { transform:scale(.94); }
@@ -1799,16 +1797,19 @@
     50% { transform:translate(14px,-16px) scale(1.25); opacity:1; }
   }
 
-  /* 每日挑战 / 无尽模式 / Boss挑战：首页主玩法行，带精致 SVG 图标 */
+  /* 每日挑战 / 无尽模式 / Boss挑战 / 60秒极速：手机端 2x2 对称网格，宽屏单行 4 键 */
   #home-mode-row {
-    display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap;
-    margin-top:10px; position:relative; z-index:2; max-width:min(420px, 94vw);
+    display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;
+    margin-top:10px; position:relative; z-index:2; width:min(308px, 90vw);
+  }
+  @media (min-width:700px) {
+    #home-mode-row { grid-template-columns:repeat(4, auto); width:auto; max-width:94vw; }
   }
   #btn-daily, #btn-endless, #btn-boss, #btn-blitz {
     margin-top:0; border:none; cursor:pointer; font-family:inherit;
-    font-size:13.5px; font-weight:900; color:#fff; letter-spacing:.5px;
-    padding:8px 14px; border-radius:999px;
-    display:inline-flex; align-items:center; gap:5px;
+    font-size:13px; font-weight:900; color:#fff; letter-spacing:.4px;
+    padding:8px 12px; border-radius:999px; white-space:nowrap;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
     text-shadow:0 1.5px 2px rgba(50,40,30,.4);
     transition:transform .1s;
   }
@@ -1907,17 +1908,18 @@
   .ach-d { font-size:10.5px; font-weight:700; color:#6c82a3; margin-top:2px; line-height:1.3; }
 
   /* ---------- 自定义关卡出题器弹窗 ---------- */
-  .cr-sec { margin-top:10px; }
-  .cr-label { font-size:12px; font-weight:900; color:#45689e; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; }
+  #creator-overlay .panel { padding:38px 15px 15px; }
+  .cr-sec { margin-top:7px; }
+  .cr-label { font-size:11.5px; font-weight:900; color:#45689e; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; }
   .cr-input {
-    width:100%; padding:8px 11px; border-radius:12px; border:1.5px solid rgba(110,167,236,.45);
+    width:100%; padding:7px 11px; border-radius:12px; border:1.5px solid rgba(110,167,236,.45);
     background:#f7fbff; color:#1f4478; font:inherit; font-size:13px; font-weight:700; outline:none;
   }
   .cr-input:focus { border-color:#4f87d8; background:#fff; }
-  .cr-pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .cr-pills { display:flex; flex-wrap:wrap; gap:5px; }
   .cr-pill {
     border:1.5px solid rgba(110,167,236,.4); border-radius:999px; background:#f2f7ff;
-    color:#3a64a6; font:inherit; font-size:12px; font-weight:800; padding:5px 10px; cursor:pointer;
+    color:#3a64a6; font:inherit; font-size:11.5px; font-weight:800; padding:4px 9px; cursor:pointer;
     transition:transform .1s, background .15s, color .15s;
   }
   .cr-pill:active { transform:scale(.94); }
@@ -2484,7 +2486,21 @@
     background:linear-gradient(180deg,#7db4f2,#4f87d8); color:#fff; border-color:transparent;
     box-shadow:0 3px 8px rgba(63,111,192,.3);
   }
-  #level-grid { display:flex; flex-wrap:wrap; margin:4px -6px 0; max-height:54vh; overflow-y:auto; padding:2px 0 4px; }
+  /* 统一细圆角浅蓝滚动条 */
+  #level-grid, #codex-grid, #ach-grid, #stats-list, #pond-collection {
+    scrollbar-width:thin; scrollbar-color:rgba(95,148,220,.45) transparent;
+  }
+  #level-grid::-webkit-scrollbar, #codex-grid::-webkit-scrollbar,
+  #ach-grid::-webkit-scrollbar, #stats-list::-webkit-scrollbar,
+  #pond-collection::-webkit-scrollbar { width:5px; height:5px; }
+  #level-grid::-webkit-scrollbar-thumb, #codex-grid::-webkit-scrollbar-thumb,
+  #ach-grid::-webkit-scrollbar-thumb, #stats-list::-webkit-scrollbar-thumb,
+  #pond-collection::-webkit-scrollbar-thumb { background:rgba(95,148,220,.45); border-radius:999px; }
+  #level-grid::-webkit-scrollbar-track, #codex-grid::-webkit-scrollbar-track,
+  #ach-grid::-webkit-scrollbar-track, #stats-list::-webkit-scrollbar-track,
+  #pond-collection::-webkit-scrollbar-track { background:transparent; }
+
+  #level-grid { display:flex; flex-wrap:wrap; margin:4px -6px 0; max-height:56vh; overflow-y:auto; padding:2px 2px 6px; }
   .lv-node {
     position:relative;
     width:calc(33.333% - 12px); margin:6px; padding:12px 4px 8px;
@@ -2515,7 +2531,7 @@
   .lv-node.soon .lv-sub { color:#a8b3c2; font-size:12px; }
   #level-tip { text-align:center; color:#7f93ad; font-size:13px; font-weight:700; margin-top:12px; }
   #home-hill {
-    position:absolute; bottom:-60px; left:-10%; width:120%; height:180px; border-radius:50% 50% 0 0;
+    position:absolute; bottom:-60px; left:0; right:0; width:100%; height:180px; border-radius:46% 46% 0 0 / 52% 52% 0 0;
     background:linear-gradient(#8fce6e,#69b44b); pointer-events:none;
   }
   /* ---------- 开场加载遮罩 ----------
@@ -2665,7 +2681,7 @@ try{
       <button class="ht-btn ht-ach" id="btn-ach" onclick="openAchievements()" title="成就" data-i18n-title="ach_title">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <span data-i18n="ach_short">成就</span>
-        <b class="ht-badge" id="home-ach-badge">0</b>
+        <b class="ht-badge" id="home-ach-badge" data-zero="1">0</b>
       </button>
       <button class="ht-btn ht-wp" id="btn-wallpaper" onclick="openWallpaper()" title="壁纸" data-i18n-title="wallpapers">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
@@ -2878,15 +2894,12 @@ try{
 <!-- 奶蛙池塘：累计星星解锁装饰，零存档（直接算 sum(save.stars)） -->
 <div class="overlay" id="pond-overlay">
   <div class="panel pond-panel">
+    <div class="panel-title"><span data-i18n="pond_title">奶蛙池塘</span></div>
     <button class="panel-close" data-close="pond-overlay" aria-label="关闭">✕</button>
     <div class="pond-header">
-      <div>
-        <div class="pond-eyebrow">NAIWA · WETLAND JOURNAL</div>
-        <h2 data-i18n="pond_title">奶蛙池塘</h2>
-        <p data-i18n="pond_intro">把冒险收集的星星，变成池塘里的新朋友。</p>
-      </div>
+      <p data-i18n="pond_intro">把冒险收集的星星，变成池塘里的新朋友。</p>
       <div class="pond-star-count">
-        <strong id="pond-star-total">0</strong><span> / 123 ★</span>
+        <span><strong id="pond-star-total">0</strong> / 123 ★</span>
         <button type="button" class="pond-mode-btn" id="pond-mode-btn" onclick="togglePondNight()">🌙 夜景</button>
       </div>
     </div>
@@ -6953,7 +6966,10 @@ function renderHud(){
   const g = $('#goals'); g.innerHTML = '';
   const gp = $('#goal-panel');
   if(gameMode === 'boss'){
-    if(gp) gp.style.display = 'none';
+    if(gp) gp.style.display = '';
+    g.innerHTML = '<div class="goal-item" style="background:rgba(255,95,95,.18);border:1px solid rgba(255,140,120,.45);">'
+      + '<span class="g-num" style="font-size:13px;padding:0 6px;color:#ffd875;letter-spacing:.5px;">⚔ '
+      + T('boss_btn') + ' · Lv.' + bossStage + '</span></div>';
     renderBossBar();
   } else if(gameMode === 'blitz'){
     if(gp) gp.style.display = '';
@@ -10052,7 +10068,11 @@ function refreshHome(){
     $('#btn-daily').classList.toggle('done', done);
   }
   const ab = $('#home-ach-badge');
-  if(ab) ab.textContent = Object.keys(achSave.unlocked).length;
+  if(ab){
+    const n = Object.keys(achSave.unlocked).length;
+    ab.textContent = n;
+    ab.dataset.zero = n > 0 ? '0' : '1';
+  }
   renderLevelSelect();
 }
 
@@ -11452,7 +11472,11 @@ function unlockAch(id, silent){
   achSave.unlocked[id] = Date.now();
   persistAch();
   const ab = $('#home-ach-badge');
-  if(ab) ab.textContent = Object.keys(achSave.unlocked).length;
+  if(ab){
+    const n = Object.keys(achSave.unlocked).length;
+    ab.textContent = n;
+    ab.dataset.zero = n > 0 ? '0' : '1';
+  }
   if(!silent){
     achQueue.push(item);
     flushAchQueue();
